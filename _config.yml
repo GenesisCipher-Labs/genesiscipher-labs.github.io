@@ -1,0 +1,19 @@
+title: GenesisCipher Labs
+description: Legal and support information for GenesisCipher Labs apps.
+url: https://genesiscipher-labs.github.io
+baseurl: ""
+lang: en
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+exclude:
+  - README.md
+  - LICENSE
+  - Gemfile
+  - Gemfile.lock
+  - vercel.json
+  - RELEASE_AVAILABILITY.md
+  - content-sync.json
+  - tools

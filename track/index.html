@@ -97,7 +97,7 @@
     <div class="dest">On the way to <b id="destName">…</b></div>
     <div class="row">
       <div class="eta"><span id="etaMin">—</span><small>min</small></div>
-      <div class="km"><span id="distKm">—</span> km left</div>
+      <div class="km"><span id="distKm">—</span> <span id="distUnit">km</span> left</div>
       <div class="score" title="HomeSafe safety rating — a rating from available signals, not a guarantee">
         <span>🛡️</span><span class="num" id="score">—</span>
       </div>
@@ -114,8 +114,8 @@
   <div class="overlay" id="overlay">
     <div class="endcard">
       <div class="endmark" id="endMark">💚</div>
-      <div class="endtitle" id="endTitle">Made it safe</div>
-      <div class="endsub" id="endSub">This trip has ended and the live link has closed — thanks for keeping watch. 💚</div>
+      <div class="endtitle" id="endTitle">They arrived</div>
+      <div class="endsub" id="endSub">The live link has closed — thanks for keeping watch.</div>
       <div class="endcta" id="endCta" style="display:none">Plan safer trips and keep your people updated, too.</div>
       <a class="getapp" id="getApp" href="https://genesiscipher-labs.github.io/get/" target="_blank" rel="noopener" style="display:none">Get HomeSafe <span class="arrow">↗</span></a>
     </div>
@@ -159,6 +159,24 @@
   const destIcon = L.divIcon({className:'', html:'<div class="dest-pin"></div>', iconSize:[14,14], iconAnchor:[7,14]});
   let puck=null, destMarker=null, trail=null, lastUpdateMs=Date.now();
 
+  // ── Distance unit: the WATCHER's, not the trip's ──
+  // The watcher is usually not the traveler: a US parent following a walk in London still thinks
+  // in miles. So the unit follows this browser's language region, read locally from
+  // navigator.language — no request and no new host. Written with double quotes so
+  // TrackPageDistanceTests can lift these two bodies out and evaluate them.
+  function distanceUnit(region){
+    return (region === "US" || region === "GB" || region === "LR" || region === "MM") ? "mi" : "km";
+  }
+  function watcherRegion(){
+    try { return new Intl.Locale(navigator.language).maximize().region; } catch (e) { return undefined; }
+  }
+  function distanceText(km, unit){
+    if (km == null) return "—";
+    return (unit === "mi" ? km * 0.621371 : km).toFixed(1);
+  }
+  const distUnit = distanceUnit(watcherRegion());
+  document.getElementById("distUnit").textContent = distUnit;
+
   function render(s){ // s: {lat,lng,course,etaMin,distKm,score,dest,transport}
     const ll=[s.lat,s.lng];
     if(!puck){ puck=L.marker(ll,{icon:puckIcon,zIndexOffset:1000}).addTo(map); }
@@ -169,7 +187,7 @@
     map.setView(ll, Math.max(map.getZoom(),15), {animate:true});
     document.getElementById('destName').textContent = s.dest || 'their destination';
     document.getElementById('etaMin').textContent = (s.etaMin==null?'—':s.etaMin);
-    document.getElementById('distKm').textContent = (s.distKm==null?'—':s.distKm.toFixed(1));
+    document.getElementById('distKm').textContent = distanceText(s.distKm, distUnit);
     document.getElementById('score').textContent = (s.score==null?'—':s.score);
     // 🔴 THE RECORD'S STAMP, NOT THE BROWSER'S CLOCK. This was `Date.now()`, i.e. "when I last
     // polled successfully" — which is always ~now, so the footer read "updated just now" while the
@@ -211,8 +229,8 @@
     document.getElementById('liveBadge').style.display='none';
     var mark, title, sub;
     if(state === 'arrived'){
-      mark = '💚'; title = 'Made it safe';
-      sub = 'They arrived and the live link has closed — thanks for keeping watch. 💚';
+      mark = '💚'; title = 'They arrived';
+      sub = 'The live link has closed — thanks for keeping watch.';
     } else if(state === 'silent'){
       mark = '🛡️'; title = 'No updates for a few minutes';
       sub = 'Their phone has stopped sending updates. That can just be a dead battery or no signal — but if you can’t reach them and you’re worried, give them a call.';
@@ -335,7 +353,7 @@
         // carries `endReason == "arrived"` and deliberately NO coordinates, so falling through to
         // render() would throw on `L.marker([null,null])`, land in the catch, and resolve the one
         // genuinely good outcome as the neutral fallback. This is the ONLY thing on this page
-        // allowed to say "Made it safe".
+        // allowed to say "They arrived".
         if(val('endReason') === 'arrived') return showEnded('arrived');
 
         const modified = rec.modified && rec.modified.timestamp ? rec.modified.timestamp : Date.now();

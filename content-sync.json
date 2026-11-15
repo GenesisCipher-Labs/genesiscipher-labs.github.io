@@ -33,6 +33,10 @@
       "target": "genesiscipher-labs.github.io/ghost/index.html"
     },
     {
+      "source": "genesiscipherlabs-HomeSafe-iOS/dist/.well-known/apple-app-site-association",
+      "target": "genesiscipher-labs.github.io/.well-known/apple-app-site-association"
+    },
+    {
       "source": "genesiscipher-labs.github.io/homesafe-android-privacy.md",
       "target": "genesiscipherlabs-HomeSafe-Android/dist/privacy.md"
     },

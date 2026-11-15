@@ -17,3 +17,6 @@ exclude:
   - RELEASE_AVAILABILITY.md
   - content-sync.json
   - tools
+# Jekyll skips dot-folders; the universal-link file must be served.
+include:
+  - .well-known

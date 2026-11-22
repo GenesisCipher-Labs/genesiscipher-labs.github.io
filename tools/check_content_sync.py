@@ -85,10 +85,15 @@ def main():
         failures.append('Pact Android transfer disclosure requires review against its manifest')
     availability_script = ROOT / 'genesiscipherlabs-Pact-iOS/Scripts/set-app-availability.py'
     tree = ast.parse(availability_script.read_text())
-    excluded = next(ast.literal_eval(node.value) for node in tree.body
-                    if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'EXCLUDED' for t in node.targets))
-    if excluded != {'IND'}:
-        failures.append('Availability script contradicts the India-only exclusion')
+    # Pact iOS 1.2.6 annotates the set (`EXCLUDED: set[str] = set()`), so read either assignment form.
+    value = next(node.value for node in tree.body
+                 if (isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'EXCLUDED' for t in node.targets))
+                 or (isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id == 'EXCLUDED'))
+    is_empty_set = isinstance(value, ast.Call) and isinstance(value.func, ast.Name) and value.func.id == 'set' and not value.args
+    excluded = set() if is_empty_set else ast.literal_eval(value)
+    # Founder decision, November 3, 2026 (RELEASE_AVAILABILITY.md): Pact ships in every territory, India included.
+    if excluded != set():
+        failures.append('Availability script contradicts the worldwide, India-included release')
     for file in ['index.md', 'privacy.md', 'terms.md']:
         if 'except India' in (SITE / file).read_text():
             failures.append(f'{file}: public pages state availability in general terms only')

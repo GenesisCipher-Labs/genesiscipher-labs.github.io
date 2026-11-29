@@ -6,7 +6,7 @@
   <meta name="apple-itunes-app" content="app-id=6775227516">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0i58NE8Vtxumqb6aF17fzCTSF86lbN1izCS/6jEAB+s='; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.genesiscipherlabs.io; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mD4hSI6oQMSmDt7R4sdloj/P/RyhHgDBJLbzY7GJb3Y='; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.genesiscipherlabs.io; form-action 'none'; base-uri 'none'">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#0c5c42">
   <title>Everyone home? · HomeSafe</title>
@@ -261,7 +261,7 @@
     return span;
   }
 
-  function time(iso) { return new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+  function time(iso) { return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }); }
 
   function render(next) {
     var previous = board; board = next;

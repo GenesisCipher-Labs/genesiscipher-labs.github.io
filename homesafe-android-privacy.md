@@ -6,9 +6,9 @@ description: How HomeSafe for Android handles data.
 
 # HomeSafe for Android Privacy Policy
 
-Last updated: November 22, 2026
+Last updated: December 2, 2026
 
-GenesisCipher Labs Private Limited is the data controller. HomeSafe has no account and there is no HomeSafe server. Your HomeSafe records are processed and stored on your device only; provider requests are described below.
+GenesisCipher Labs Private Limited is the data controller. HomeSafe has no account. Your HomeSafe records are processed and stored on your device only. A few features reach GenesisCipher Labs' own server at api.genesiscipherlabs.io, as described below, and never send it your location.
 
 > HomeSafe is decision support, not a guarantee of safety, and it never contacts emergency services for you. See our [Terms & Emergency Services Disclaimer](/terms/android/).
 
@@ -39,6 +39,7 @@ The app contacts the following services directly:
 | United States Geological Survey (earthquake.usgs.gov) | Your IP address only. In the 44 US and international service areas, one fixed worldwide address with no query, identical for every user. No request is made in the five Indian service areas. |
 | Environment and Climate Change Canada (api.weather.gc.ca) | Your IP address only. In Toronto, Vancouver and Montréal, official weather-alert bulletins are requested with the same fixed city-area rectangle for every user in that market. |
 | NOAA Aviation Weather Center (aviationweather.gov) | Your IP address only, when you open the flight brief: four fixed public turbulence-advisory requests, identical for every user, carrying nothing about your flight, airports or location. |
+| GenesisCipher Labs (api.genesiscipherlabs.io) | Your IP address and only what each feature needs, never a coordinate, account or device identifier. Delhi live buses: one request with no parameters. Station air quality in Indian cities: a fixed city key. Everyone home?: the link's key, plus the display name you type and the status you tap. The server keeps no access logs. Rate limiting uses keyed digests of your network address, removed after about an hour. Details are below. |
 | Google ML Kit (text recognition, translation) | Plate Snap reads your plate photo on your device, and the driver phrase card translates on your device. The first time you choose a language, its translation model downloads from Google. Google may receive device and app information, a per-installation identifier, performance measurements, configuration details and error codes for diagnostics. Google does not receive your photo, the recognized text or the text you translate. See [Google’s ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure). |
 | ntfy.sh | Guardian Live-Link is disabled in the current Android build. It does not publish a live trip or create a working tracking link. If enabled in a future release, the feature would send live location, ETA, distance, safety score, travel mode and destination label to this provider; anyone holding the link could view them. |
 | Google Play Billing | Every HomeSafe feature is free in this version and HomeSafe does not connect to Google Play Billing. If paid features are offered in a future version, Google Play will handle the purchase and its price and terms will be shown before you buy; GenesisCipher Labs would not receive your card details. |
@@ -48,6 +49,12 @@ The National Weather Service, United States Geological Survey, Environment and C
 Links you choose to tap, such as a venue’s website, a data source’s licence page or a helpline number, open in your browser, another app or the Phone app; those services see that request, and HomeSafe does not.
 
 Data sent to these services is governed by their privacy terms. HomeSafe does not sell personal data and includes no advertising or analytics service of its own.
+
+## Everyone home?, live buses and air quality
+
+Everyone home? is a free board where friends tick themselves home after a night out. On Android you can join a night from a link; you cannot host one. Joining sends the display name you type (up to 24 characters); each status you tap sends that status. The link's key and your member key travel in a request header, never in a web address. GenesisCipher Labs' server keeps the night's title, when it started and ends, and each member's display name and status, and when it last changed. No location is sent or kept. The night and every name on it are deleted when it ends or its time runs out, and your row is deleted when you leave. This device keeps the link, your member key, the title and the end time until the night expires, you leave, or you erase your data.
+
+Live bus positions in Delhi and station air quality in Indian cities come through the same server. The bus request carries no parameters, and the air-quality request carries only a fixed city key. Your phone picks the nearest bus or station itself and sends nothing back. The server reads Delhi Open Transit Data (credited “Data: Delhi Open Transit Data”) and CPCB via data.gov.in (credited “Air quality: CPCB via data.gov.in”) with the same fixed requests for every user, so those publishers receive nothing about you. These readings are shown for information only, never change a route's score, and a missing reading is not an all-clear. GenesisCipher Labs can switch either source off.
 
 ## Location and trips
 

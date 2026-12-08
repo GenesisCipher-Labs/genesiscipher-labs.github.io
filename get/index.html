@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="apple-itunes-app" content="app-id=6775227516" />
 <meta name="theme-color" content="#0b0e17" />
-<title>HomeSafe — understand the safety context around your trip</title>
-<meta name="description" content="Explore 49 mapped service areas and compare supported route options, with city-specific availability, on-device privacy, and no account." />
-<!-- Social/preview (Open Graph). Image is optional — the founder can add /get/og.png later. -->
+<title>HomeSafe — choose your way home</title>
+<meta name="description" content="Plan your way home, check the information behind a route rating and share your ETA. Get HomeSafe for iPhone, iPad or Android." />
+<!-- Link previews use a frame from the city guide walkthrough. -->
 <meta property="og:type" content="website" />
-<meta property="og:title" content="HomeSafe — understand the safety context around your trip" />
-<meta property="og:description" content="Explore 49 mapped service areas and compare supported route options using available signals, with on-device privacy and no account." />
+<meta property="og:image" content="https://genesiscipher-labs.github.io/get/city-guide-share.jpg" />
+<meta property="og:image:alt" content="A local fare guide inside HomeSafe." />
+<meta property="og:title" content="HomeSafe — choose your way home" />
+<meta property="og:description" content="Plan your way home, check the information behind a route rating and share your ETA. Get HomeSafe for iPhone, iPad or Android." />
 <meta property="og:url" content="https://genesiscipher-labs.github.io/get/" />
 <link rel="canonical" href="https://genesiscipher-labs.github.io/get/" />
 <!--
@@ -40,21 +42,21 @@
     {
       "@type": "MobileApplication",
       "@id": "https://genesiscipher-labs.github.io/get/#app",
-      "name": "HomeSafe: Walk & Ride Home",
+      "name": "HomeSafe: Safer Way Home",
       "alternateName": "HomeSafe",
       "applicationCategory": "TravelApplication",
       "applicationSubCategory": "Navigation",
       "operatingSystem": "iOS 26.0 or later",
       "url": "https://apps.apple.com/app/id6775227516",
       "installUrl": "https://apps.apple.com/app/id6775227516",
-      "description": "Explore 49 mapped service areas and compare supported route options using only available signals. City directories and dated street observations cover the supported areas. In-app route planning is withheld in Beijing and Shanghai in this build; local live alerts and transit information vary by market.",
+      "description": "Explore 51 mapped service areas. On iPhone and iPad, HomeSafe Premium compares route times and safety scores using available signals where routing is supported. City directories and dated street observations cover the supported areas. In-app route planning is withheld in Beijing and Shanghai in this build; local live alerts and transit information vary by market.",
       "disambiguatingDescription": "Signal availability varies by market. Missing local incidents, transit feeds, lighting or camera coverage, complete closures, live traffic, and city calibration are never inferred into a favorable route signal. Every rating is decision support, never a guarantee of safety. HomeSafe does not contact emergency services on anyone's behalf and cannot dispatch help; every message and every call is placed by the user from their own phone.",
       "featureList": [
         "Compare locally supported travel modes in one view",
         "Published fare and transit context where complete source-backed data is available",
         "A transparent 0-100 route rating with a free breakdown of what produced it",
         "User-reviewed departure, late and arrival updates through Messages",
-        "Works without an account or sign-in"
+        "Route planning without signing in"
       ],
       "countriesSupported": [
         "IN",
@@ -152,6 +154,14 @@
         {
           "@type": "City",
           "name": "Las Vegas"
+        },
+        {
+          "@type": "City",
+          "name": "Washington DC"
+        },
+        {
+          "@type": "City",
+          "name": "Philadelphia"
         },
         {
           "@type": "City",
@@ -330,7 +340,7 @@
           "name": "Which cities does HomeSafe cover?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "HomeSafe supports 49 service areas: Delhi NCR, Mumbai, Bengaluru, Pune, Hyderabad, San Francisco, New York City, Los Angeles, Peninsula & South Bay, Chicago, Seattle, Boston, Miami, Dallas, Houston, Las Vegas, Toronto, Vancouver, Montréal, Barcelona, Amsterdam, London, Berlin, Rome, Paris, Buenos Aires, São Paulo, Rio de Janeiro, Perth, Sydney, Melbourne, Adelaide, Brisbane, Shanghai, Beijing, Hong Kong, Bangkok, Jakarta, Istanbul, Cairo, Milan, Cape Town, Manchester, Edinburgh, Birmingham, Dubai, Leeds, Glasgow and Abu Dhabi. These are bounded product areas, not complete metropolitan coverage. Data and features vary by city. In-app route planning is withheld in Beijing and Shanghai in this build; their on-device directories and user-initiated emergency dialing remain available. Unsupported local incidents and transit information remain unavailable. Outside supported areas the app says it is not in your area yet."
+            "text": "HomeSafe supports 51 service areas: Delhi NCR, Mumbai, Bengaluru, Pune, Hyderabad, San Francisco, New York City, Los Angeles, Peninsula & South Bay, Chicago, Seattle, Boston, Miami, Dallas, Houston, Las Vegas, Washington DC, Philadelphia, Toronto, Vancouver, Montréal, Barcelona, Amsterdam, London, Berlin, Rome, Paris, Buenos Aires, São Paulo, Rio de Janeiro, Perth, Sydney, Melbourne, Adelaide, Brisbane, Shanghai, Beijing, Hong Kong, Bangkok, Jakarta, Istanbul, Cairo, Milan, Cape Town, Manchester, Edinburgh, Birmingham, Dubai, Leeds, Glasgow and Abu Dhabi. These are bounded product areas, not complete metropolitan coverage. Data and features vary by city. In-app route planning is withheld in Beijing and Shanghai in this build; their on-device directories and user-initiated emergency dialing remain available. Unsupported local incidents and transit information remain unavailable. Outside supported areas the app says it is not in your area yet."
           }
         },
         {
@@ -354,7 +364,7 @@
           "name": "Does HomeSafe need an account, and where does my location go?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No HomeSafe account is required. Trips, saved places and history stay on the device. Community reporting is disabled in this build for all markets, so no new report is accepted or sent to CloudKit. Previously submitted records may remain and can still be deleted or moderated; trip updates leave through Messages only after you review them and tap Send."
+            "text": "You can plan routes without an account. Your saved places and trip history stay on your device. If you turn on HomeSafe Live, you sign in with Apple and share trip data with GenesisCipher Labs. Community reporting is disabled in this build for all markets, so no new report is accepted or sent to CloudKit. Previously submitted records may remain and can still be deleted or moderated; trip updates leave through Messages only after you review them and tap Send."
           }
         },
         {
@@ -362,7 +372,7 @@
           "name": "Is HomeSafe free?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The app is free to download and the safety rating, the full score breakdown, the fare comparison and the Help screen are free for everyone. An optional HomeSafe+ membership adds depth such as route alternatives and the money ledger. Paying never buys a different safety score or faster check-ins."
+            "text": "HomeSafe is free to download. The safety rating, score breakdown, fare comparison, Help and check-ins are free. Android includes route comparisons and venue checks. On iPhone and iPad, those two tools come with Premium. Balanced and Fastest appear when alternative routes are available. At night, only the Safer route is offered."
           }
         }
       ]
@@ -393,7 +403,7 @@
   h1{font-size:34px;line-height:1.12;font-weight:850;letter-spacing:-.5px;margin:0 0 14px}
   h1 .accent{color:var(--mint)}
   .sub{font-size:16px;line-height:1.5;color:var(--muted);margin:0 0 26px;max-width:30ch}
-  .points{list-style:none;margin:0 0 30px;padding:0;display:flex;flex-direction:column;gap:13px}
+  .points{list-style:none;margin:28px 0 30px;padding:0;display:flex;flex-direction:column;gap:13px}
   .points li{display:flex;align-items:flex-start;gap:11px;font-size:14.5px;line-height:1.4;font-weight:600}
   .points .ic{flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;
     font-size:14px;background:rgba(125,140,255,.16);border:1px solid rgba(125,140,255,.28)}
@@ -404,7 +414,7 @@
     padding:15px 26px;border-radius:16px;background:#fff;color:#000;font-weight:700;
     box-shadow:0 12px 34px rgba(0,0,0,.4);transition:transform .15s ease}
   .store:active{transform:scale(.97)}
-  .store .apple{font-size:26px;line-height:0;margin-top:-2px}
+  .stores{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
   .store .lines{display:flex;flex-direction:column;line-height:1.05}
   .store .lines small{font-size:.875rem;font-weight:600;opacity:.7}
   .store .lines strong{font-size:19px;font-weight:800;letter-spacing:-.2px}
@@ -414,7 +424,12 @@
   .rating-note{font-size:.875rem;color:var(--muted);margin-top:22px;line-height:1.45;max-width:34ch}
   @media (max-width:380px){ h1{font-size:30px} }
 .faq{margin:32px 0;text-align:left}.faq h2{font-size:1.4rem}.faq details{border-top:1px solid var(--stroke);padding:16px 0}.faq summary{cursor:pointer;font-size:1rem;line-height:1.5}.faq p{font-size:1rem;line-height:1.6;color:var(--muted)}.foot{flex-wrap:wrap}a:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
+.stores{justify-content:flex-start}.store:not(:first-child){background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--muted)}
+.guide-film{margin:26px 0;padding:clamp(14px,4vw,22px);border:1px solid var(--stroke);border-radius:20px;background:var(--card);--demo-text:var(--ink);--demo-border:#425064;--demo-active:var(--mint);--demo-active-ink:#0d2318;--demo-focus:var(--mint)}
+.guide-film details p{color:var(--muted)}
 </style>
+<link rel="stylesheet" href="./walkthrough.css">
+<script defer src="./walkthrough.js"></script>
 </head>
 <body>
 <!-- Community reporting is disabled in this build for all markets pending an authenticated Production SafetyReport schema, index, and role probe. -->
@@ -422,34 +437,70 @@
     <div class="brand"><span class="shield">🛡️</span><span>HomeSafe</span></div>
 
     <div class="hero">
-      <h1>Understand the <span class="accent">safety context</span> around your trip.</h1>
-      <p class="sub">Explore 49 mapped service areas, compare supported route options and keep trusted people updated, with on-device privacy and no account.</p>
-
-      <ul class="points">
-        <li><span class="ic">🧭</span><span><b>Your whole journey, not just the ride.</b><span class="d">The walk, the wait, the auto, the metro, the walk home — rated on the signals actually around you.</span></span></li>
-        <li><span class="ic">🔒</span><span><b>Privacy-first.</b><span class="d">On-device, no account, no sign-up. We never sell your location.</span></span></li>
-        <li><span class="ic">💚</span><span><b>Keep your people updated.</b><span class="d">HomeSafe prepares departure, late and arrival updates; you review and send them in Messages.</span></span></li>
-      </ul>
+      <h1>Choose your <span class="accent">way home.</span></h1>
+      <p class="sub">Plan a trip without an account. Share your ETA with someone you trust and check in when you arrive.</p>
 
       <!-- The real product URL lives in the MARKUP, not only in script: with JS blocked or broken an
            href="#" made the one button this page exists for a dead control. The script below still
            runs and may re-point it, so there remains a single place to change the URL. -->
-      <a class="store" id="storeLink" href="https://apps.apple.com/app/id6775227516" target="_blank" rel="noopener" aria-label="Download HomeSafe on the App Store">
-        <span class="apple"></span>
-        <span class="lines"><small>Download on the</small><strong>App Store</strong></span>
-      </a>
-      <div class="meta">For iPhone and iPad · 49 supported service areas · features vary by city</div>
-      <p class="meta">In-product coverage includes 49 mapped service areas across 20 country profiles. App Store territory availability is configured separately.</p>
+      <div class="stores" data-stores>
+        <a class="store" data-store="iphone" id="storeLink" href="https://apps.apple.com/app/id6775227516" target="_blank" rel="noopener" aria-label="Download HomeSafe on the App Store">
+          <span class="lines"><small>Download on the</small><strong>App Store</strong></span>
+        </a>
+        <a class="store" data-store="android" href="https://play.google.com/store/apps/details?id=com.genesiscipher.homesafe" target="_blank" rel="noopener" aria-label="Get HomeSafe on Google Play">
+          <span class="lines"><small>Get it on</small><strong>Google Play</strong></span>
+        </a>
+      </div>
+
+      <section class="guide-film" data-walkthroughs aria-labelledby="guide-film-title">
+        <fieldset class="demo-selector">
+          <legend id="guide-film-title">Watch HomeSafe on your phone</legend>
+          <div class="demo-options">
+            <label><input id="demo-iphone" name="demo-platform" type="radio" value="iphone" checked><span>iPhone</span></label>
+            <label><input id="demo-android" name="demo-platform" type="radio" value="android"><span>Android</span></label>
+          </div>
+        </fieldset>
+        <div data-film="iphone">
+          <h2>Compare your local fares.</h2>
+          <video controls playsinline preload="none" loading="lazy" width="664" height="1440" poster="./city-guide-poster.jpg" aria-label="Compare local fares in HomeSafe on iPhone">
+            <source src="./city-guide.mp4" type="video/mp4">
+            <a href="./city-guide.mp4">Open the city guide walkthrough</a>
+          </video>
+          <details><summary>Read the walkthrough</summary><p>Tap Where to? and choose Local fares &amp; city guide. Pick a city, open the fare under Local fares and enter your ride count and current prices to compare options.</p></details>
+        </div>
+        <div data-film="android">
+          <h2>Find your airport pickup.</h2>
+          <video controls playsinline preload="none" loading="lazy" width="720" height="1600" poster="./android-airport-brief-poster.jpg" aria-label="Find the SFO pickup instructions in HomeSafe on Android">
+            <source src="./android-airport-brief.mp4" type="video/mp4">
+            <a href="./android-airport-brief.mp4">Open the airport pickup walkthrough</a>
+          </video>
+          <details><summary>Read the walkthrough</summary><p>Open Travel tools and choose City &amp; airport brief. Select San Francisco, read the SFO pickup instructions and check the named airport source. Open Show guide coverage to see which details to confirm locally.</p></details>
+        </div>
+        <div class="demo-share">
+          <button type="button" data-share-demo hidden>Share walkthrough</button>
+          <input type="text" data-demo-link aria-label="Walkthrough link" readonly hidden>
+          <span role="status"></span>
+        </div>
+      </section>
+
+      <ul class="points">
+        <li><span class="ic">🧭</span><span><b>Your whole journey, not just the ride.</b><span class="d">The walk, the wait, the auto, the metro, the walk home — rated on the signals actually around you.</span></span></li>
+        <li><span class="ic">🔒</span><span><b>Privacy-first.</b><span class="d">Plan without signing in. Your trip history stays on your device.</span></span></li>
+        <li><span class="ic">💚</span><span><b>Keep your people updated.</b><span class="d">HomeSafe prepares departure, late and arrival updates; you review and send them in Messages.</span></span></li>
+      </ul>
+
+      <div class="meta">For iPhone, iPad and Android · 51 supported service areas · features vary by city and platform</div>
+      <p class="meta">In-product coverage includes 51 mapped service areas across 20 country profiles. App Store territory availability is configured separately.</p>
 
       <p class="rating-note">HomeSafe rates routes safer based on available signals — never a guarantee of safety. HomeSafe does not contact emergency services on your behalf.</p>
     </div>
 
 <section class="faq" aria-labelledby="faq-title"><h2 id="faq-title">About HomeSafe</h2>
-<details><summary>Which cities does HomeSafe cover?</summary><p>HomeSafe supports 49 service areas: Delhi NCR, Mumbai, Bengaluru, Pune, Hyderabad, San Francisco, New York City, Los Angeles, Peninsula &amp; South Bay, Chicago, Seattle, Boston, Miami, Dallas, Houston, Las Vegas, Toronto, Vancouver, Montréal, Barcelona, Amsterdam, London, Berlin, Rome, Paris, Buenos Aires, São Paulo, Rio de Janeiro, Perth, Sydney, Melbourne, Adelaide, Brisbane, Shanghai, Beijing, Hong Kong, Bangkok, Jakarta, Istanbul, Cairo, Milan, Cape Town, Manchester, Edinburgh, Birmingham, Dubai, Leeds, Glasgow and Abu Dhabi. These are bounded product areas, not complete metropolitan coverage. Data and features vary by city. In-app route planning is withheld in Beijing and Shanghai in this build; their on-device directories and user-initiated emergency dialing remain available. Unsupported local incidents and transit information remain unavailable. Outside supported areas the app says it is not in your area yet.</p></details>
+<details><summary>Which cities does HomeSafe cover?</summary><p>HomeSafe supports 51 service areas: Delhi NCR, Mumbai, Bengaluru, Pune, Hyderabad, San Francisco, New York City, Los Angeles, Peninsula &amp; South Bay, Chicago, Seattle, Boston, Miami, Dallas, Houston, Las Vegas, Washington DC, Philadelphia, Toronto, Vancouver, Montréal, Barcelona, Amsterdam, London, Berlin, Rome, Paris, Buenos Aires, São Paulo, Rio de Janeiro, Perth, Sydney, Melbourne, Adelaide, Brisbane, Shanghai, Beijing, Hong Kong, Bangkok, Jakarta, Istanbul, Cairo, Milan, Cape Town, Manchester, Edinburgh, Birmingham, Dubai, Leeds, Glasgow and Abu Dhabi. These are bounded product areas, not complete metropolitan coverage. Data and features vary by city. In-app route planning is withheld in Beijing and Shanghai in this build; their on-device directories and user-initiated emergency dialing remain available. Unsupported local incidents and transit information remain unavailable. Outside supported areas the app says it is not in your area yet.</p></details>
 <details><summary>Does HomeSafe call the police or an ambulance for me?</summary><p>No. HomeSafe never contacts emergency services on your behalf and has no ability to dispatch anyone. Within verified coverage, its Help screen offers numbers you dial yourself, such as 911 in the United States or 112 in India; outside verified coverage it does not guess an emergency number. Messages to trusted contacts are composed for you and sent only when you tap Send.</p></details>
 <details><summary>What does the safety rating actually mean?</summary><p>It is a 0-100 rating of a route against signals the app can genuinely observe, such as locally supported mapped street-lighting surveys, mapped place results, road type and available weather context. Place results do not establish current opening hours, staffing or crowds. Community reporting is disabled in this build and contributes nothing to the score. Tapping the score shows the full breakdown, free, on every route. It supports your judgement; it is never a guarantee that a route is safe.</p></details>
-<details><summary>Does HomeSafe need an account, and where does my location go?</summary><p>No HomeSafe account is required. Trips, saved places and history stay on the device. Community reporting is disabled in this build for all markets, so no new report is accepted or sent to CloudKit. Previously submitted records may remain and can still be deleted or moderated; trip updates leave through Messages only after you review them and tap Send.</p></details>
-<details><summary>Is HomeSafe free?</summary><p>The app is free to download and the safety rating, the full score breakdown, the fare comparison and the Help screen are free for everyone. An optional HomeSafe+ membership adds depth such as route alternatives and the money ledger. Paying never buys a different safety score or faster check-ins.</p></details>
+<details><summary>Does HomeSafe need an account, and where does my location go?</summary><p>You can plan routes without an account. Your saved places and trip history stay on your device. If you turn on HomeSafe Live, you sign in with Apple and share trip data with GenesisCipher Labs. Community reporting is disabled in this build for all markets, so no new report is accepted or sent to CloudKit. Previously submitted records may remain and can still be deleted or moderated; trip updates leave through Messages only after you review them and tap Send.</p></details>
+<details><summary>Is HomeSafe free?</summary><p>HomeSafe is free to download. The safety rating, score breakdown, fare comparison, Help and check-ins are free. Android includes route comparisons and venue checks. On iPhone and iPad, those two tools come with Premium. Balanced and Fastest appear when alternative routes are available. At night, only the Safer route is offered.</p></details>
 </section>
     <div class="foot">
       <a href="https://genesiscipher-labs.github.io/privacy/">Privacy</a>
@@ -463,7 +514,7 @@
   </div>
 
   <script>
-  // HomeSafe: Walk & Ride Home, on the US App Store (id6775227516).
+  // HomeSafe: Safer Way Home, on the US App Store (id6775227516).
   // If the product page is ever relocated, update APP_STORE_URL; the search fallback
   // keeps the button alive if it's ever blanked.
   var APP_STORE_URL = 'https://apps.apple.com/app/id6775227516';

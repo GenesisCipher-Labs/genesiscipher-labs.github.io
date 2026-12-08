@@ -20,27 +20,32 @@
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif}
   #map{position:fixed;inset:0;background:var(--bg)}
   .leaflet-container{background:#0b0e17;font-family:inherit}
+  /* The map credit (CARTO's terms: shown in full, never covered) sits below the top bar, on the demo
+     flag's line but at the other edge, so neither the bar's LIVE chip nor the flag can cover it. */
+  .leaflet-top{top:calc(env(safe-area-inset-top) + 52px)}
   /* Top brand bar */
   .topbar{position:fixed;top:0;left:0;right:0;z-index:600;display:flex;align-items:center;gap:9px;
     padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;
     background:linear-gradient(180deg,rgba(11,14,23,.92),rgba(11,14,23,0))}
-  .brand{font-weight:800;letter-spacing:.2px;font-size:15px}
+  .brand{margin:0;font-weight:800;letter-spacing:.2px;font-size:15px}
   .live{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-weight:800;font-size:12px;
     letter-spacing:.6px;color:var(--mint);text-transform:uppercase}
   .live .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(92,224,160,.7);
     animation:pulse 1.8s infinite}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(92,224,160,.6)}70%{box-shadow:0 0 0 9px rgba(92,224,160,0)}100%{box-shadow:0 0 0 0 rgba(92,224,160,0)}}
-  /* Bottom status card */
-  .card{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:600;
+  /* Bottom status card, standing clear of the footer's two lines */
+  .card{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 28px);z-index:600;
     background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
     border:1px solid var(--stroke);border-radius:22px;padding:16px 18px;
     box-shadow:0 18px 50px rgba(0,0,0,.45);transition:transform .35s ease,opacity .35s ease}
   .dest{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:3px}
   .dest b{color:var(--ink)}
   .row{display:flex;align-items:baseline;gap:14px;margin-top:6px}
-  .eta{font-size:30px;font-weight:850;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+  .eta{font-size:30px;font-weight:850;letter-spacing:-.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .eta small{font-size:14px;font-weight:700;color:var(--muted);margin-left:3px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .km{font-size:15px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+  .due{margin-top:4px;font-size:14px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
   .score{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:13px;
     padding:7px 12px;border-radius:999px;background:rgba(125,140,255,.16);border:1px solid rgba(125,140,255,.32)}
   .score .num{font-size:16px;font-variant-numeric:tabular-nums}
@@ -89,20 +94,21 @@
   <div id="map"></div>
   <div class="topbar">
     <span style="font-size:17px">🛡️</span>
-    <span class="brand">HomeSafe</span>
+    <h1 class="brand">HomeSafe</h1>
     <span class="live" id="liveBadge"><span class="dot"></span>Live</span>
   </div>
   <div class="demoflag" id="demoFlag">Demo</div>
 
   <div class="card" id="card">
-    <div class="dest">On the way to <b id="destName">…</b></div>
+    <div class="dest"><span id="leadWords">On the way to</span> <b id="destName">…</b></div>
     <div class="row">
-      <div class="eta"><span id="etaMin">—</span><small>min</small></div>
-      <div class="km"><span id="distKm">—</span> <span id="distUnit">km</span> left</div>
-      <div class="score" title="HomeSafe safety rating — a rating from available signals, not a guarantee">
-        <span>🛡️</span><span class="num" id="score">—</span>
+      <div class="eta"><span aria-hidden="true"><span id="etaMin">—</span><small id="etaUnit">min</small></span><span class="sr" id="etaSpoken">Time remaining unavailable</span></div>
+      <div class="km"><span id="distLead"></span><span id="distKm">—</span> <span id="distUnit">km</span> <span id="distTail">left</span></div>
+      <div class="score" id="scoreChip" style="display:none" title="HomeSafe safety rating — a rating from available signals, not a guarantee">
+        <span>🛡️</span><span class="num" id="score"></span>
       </div>
     </div>
+    <div class="due" id="dueLine" style="display:none"></div>
     <div class="foot">
       <span id="modeLine">Following live</span>
       <span class="ago" id="ago">updated just now</span>
@@ -110,7 +116,7 @@
     <a class="cardcta" href="https://genesiscipher-labs.github.io/get/" target="_blank" rel="noopener">🛡️ Get HomeSafe — plan your own safe trips <span class="arrow">↗</span></a>
   </div>
 
-  <div class="privacy">Shared just for this trip — the link closes the moment they arrive.</div>
+  <div class="privacy">Shared just for this journey — the link closes when they arrive, or sooner if sharing stops.</div>
 
   <div class="overlay" id="overlay">
     <div class="endcard">
@@ -153,8 +159,8 @@
   L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
     maxZoom: 19, subdomains:'abcd'
   }).addTo(map);
-  L.control.attribution({prefix:false, position:'topright'})
-    .addAttribution('© OpenStreetMap, © CARTO').addTo(map);
+  L.control.attribution({prefix:false, position:'topleft'})
+    .addAttribution('© OpenStreetMap contributors, © CARTO').addTo(map);
 
   const puckIcon = L.divIcon({className:'', html:'<div class="puck-wrap"><div class="puck-ring"></div><div class="puck"></div></div>', iconSize:[18,18], iconAnchor:[9,9]});
   const destIcon = L.divIcon({className:'', html:'<div class="dest-pin"></div>', iconSize:[14,14], iconAnchor:[7,14]});
@@ -177,6 +183,75 @@
   }
   const distUnit = distanceUnit(watcherRegion());
   document.getElementById("distUnit").textContent = distUnit;
+  // The carrier word of the latest record read: null on every trip that is not a bus, coach or train leg.
+  let legWord = null;
+
+  // The rating chip's text, or null to hide the chip. A trip with no rating writes no score (a companion
+  // trip, or a resumed trip before its route lands), and absent is neutral: no chip, never a dash or a 0.
+  function scoreChipText(score){
+    return (typeof score === "number" && isFinite(score)) ? String(score) : null;
+  }
+
+  // ── A leg between cities: the record's own `transportSymbol` says she is on a bus, coach or train
+  // (hs-intercity2 IC2-2). Only those two glyphs make a leg; every other trip keeps today's words. There
+  // are no timetables, so nothing here says on time, late or delayed: "Due about" is her phone's estimate
+  // read in the watcher's own clock. Written with double quotes so TrackPageIntercityTests can lift
+  // these bodies out and evaluate them.
+  function carrierWord(symbol, region){
+    if (symbol === "tram.fill") return "train";
+    if (symbol === "bus.fill") return (region === "GB" || region === "AU") ? "coach" : "bus";
+    return null;
+  }
+  function leadWords(word){
+    return (word === "train" || word === "bus" || word === "coach") ? "On the " + word + " to" : "On the way to";
+  }
+  // `atMs + minutes` as a clock time in `timeZone` (the watcher's own when undefined), with the short
+  // weekday in front when that is not `nowMs`'s day there. Null when any number is missing. The words
+  // are English, as every sentence on the page is; only the 12 or 24 hour clock is `locale`'s
+  // (the watcher's own when undefined), so a French watcher reads "Sun 00:20", never "dim. 0 h 20".
+  function clockAfter(atMs, minutes, nowMs, timeZone, locale){
+    if (typeof atMs !== "number" || typeof minutes !== "number" || typeof nowMs !== "number"
+        || !isFinite(atMs) || !isFinite(minutes) || !isFinite(nowMs)) return null;
+    try {
+      var due = new Date(atMs + minutes * 60000);
+      var hourCycle = new Intl.DateTimeFormat(locale, {hour: "numeric"}).resolvedOptions().hourCycle;
+      var day = new Intl.DateTimeFormat("en-US", {timeZone: timeZone, year: "numeric", month: "numeric", day: "numeric"});
+      var time = new Intl.DateTimeFormat("en-US", {timeZone: timeZone, hour: "numeric", minute: "2-digit", hourCycle: hourCycle}).format(due);
+      if (day.format(due) === day.format(new Date(nowMs))) return time;
+      return new Intl.DateTimeFormat("en-US", {timeZone: timeZone, weekday: "short"}).format(due) + " " + time;
+    } catch (e) { return null; }
+  }
+  // A trip's time left as the app writes it on her Lock Screen, Watch and CarPlay (`formatTripETA`:
+  // "45 min", "10 h", "23 h 30 min"): the number, then the unit the card prints small. A missing
+  // number keeps the dash.
+  function etaParts(minutes){
+    if (typeof minutes !== "number" || !isFinite(minutes)) return ["—", "min"];
+    var total = Math.max(0, Math.round(minutes));
+    if (total < 60) return [String(total), "min"];
+    var hours = Math.floor(total / 60), rest = total % 60;
+    return rest === 0 ? [String(hours), "h"] : [hours + " h " + rest, "min"];
+  }
+  // The same time left in words, for a screen reader, as the app speaks it (`spokenTripETA`: "1 hour 15
+  // minutes"); the drawn "1 h 15 min" would be read letter by letter. A missing number says so.
+  function etaSpoken(minutes){
+    if (typeof minutes !== "number" || !isFinite(minutes)) return "Time remaining unavailable";
+    var total = Math.max(0, Math.round(minutes));
+    var hours = Math.floor(total / 60), rest = total % 60;
+    var restWords = rest + (rest === 1 ? " minute" : " minutes");
+    if (hours === 0) return restWords;
+    var hourWords = hours + (hours === 1 ? " hour" : " hours");
+    return rest === 0 ? hourWords : hourWords + " " + restWords;
+  }
+  // The quiet state's sub-line. On a leg it names the likeliest reason before the call to action;
+  // on any other trip it is the sub-line every quiet trip has always had.
+  function quietLine(word, clock){
+    if (word !== "train" && word !== "bus" && word !== "coach") {
+      return "Their phone has stopped sending updates. That can just be a dead battery or no signal — but if you can’t reach them and you’re worried, give them a call.";
+    }
+    return "Phones can lose signal on the " + word + ". "
+      + (clock ? "Their last update was at " + clock + ". " : "")
+      + "If you can’t reach them and you’re worried, give them a call.";
+  }
 
   function render(s){ // s: {lat,lng,course,etaMin,distKm,score,dest,transport}
     const ll=[s.lat,s.lng];
@@ -186,10 +261,25 @@
       if(!destMarker) destMarker=L.marker([s.destLat,s.destLng],{icon:destIcon}).addTo(map);
     }
     map.setView(ll, Math.max(map.getZoom(),15), {animate:true});
+    legWord = carrierWord(s.transport, watcherRegion());
+    document.getElementById('leadWords').textContent = leadWords(legWord);
     document.getElementById('destName').textContent = s.dest || 'their destination';
-    document.getElementById('etaMin').textContent = (s.etaMin==null?'—':s.etaMin);
+    // Every trip's time left reads as the app writes it (PAGE-A5FIX-1). A Ride or Driving leg wears its
+    // mode's glyph, as a city trip does, so the page reads them all alike.
+    const eta = etaParts(s.etaMin);
+    document.getElementById('etaMin').textContent = eta[0];
+    document.getElementById('etaUnit').textContent = eta[1];
+    document.getElementById('etaSpoken').textContent = etaSpoken(s.etaMin);
     document.getElementById('distKm').textContent = distanceText(s.distKm, distUnit);
-    document.getElementById('score').textContent = (s.score==null?'—':s.score);
+    // On a leg the distance is a straight line, so it reads "about … away", never "… left".
+    document.getElementById('distLead').textContent = (legWord === null ? '' : 'about ');
+    document.getElementById('distTail').textContent = (legWord === null ? 'left' : 'away');
+    const due = (legWord === null ? null : clockAfter(s.at, s.etaMin, Date.now()));
+    document.getElementById('dueLine').style.display = (due === null ? 'none' : '');
+    document.getElementById('dueLine').textContent = (due === null ? '' : 'Due about ' + due);
+    const scoreText = scoreChipText(s.score);
+    document.getElementById('scoreChip').style.display = (scoreText === null ? 'none' : '');
+    document.getElementById('score').textContent = (scoreText === null ? '' : scoreText);
     // 🔴 THE RECORD'S STAMP, NOT THE BROWSER'S CLOCK. This was `Date.now()`, i.e. "when I last
     // polled successfully" — which is always ~now, so the footer read "updated just now" while the
     // pin, the ETA and the km-left could be nearly three minutes old. A watcher was shown a stale
@@ -234,7 +324,7 @@
       sub = 'The live link has closed — thanks for keeping watch.';
     } else if(state === 'silent'){
       mark = '🛡️'; title = 'No updates for a few minutes';
-      sub = 'Their phone has stopped sending updates. That can just be a dead battery or no signal — but if you can’t reach them and you’re worried, give them a call.';
+      sub = quietLine(legWord, clockAfter(lastUpdateMs, 0, Date.now()));
     } else if(state === 'unreachable'){
       // 🔴 THE FOURTH STATE, AND THE ONLY ONE THAT IS ABOUT THIS PAGE RATHER THAN ABOUT THE TRIP.
       // The other three report something we learned from the record. This one reports that we
@@ -366,6 +456,9 @@
           missingRecords=0;
           failedReads=0;
           hasSeenLiveRecord=true;
+          // A page opened during a quiet stretch has rendered nothing: read the leg and the last update here.
+          legWord = carrierWord(val('transportSymbol'), watcherRegion());
+          lastUpdateMs = modified;
           return showEnded('silent');
         }
         // A fresh, well-formed read contradicts a 'silent'/'unreachable' overlay — lift it.
@@ -374,6 +467,7 @@
           etaMin:val('etaMinutes'), distKm:val('distanceKm'), score:val('score'),
           dest:val('destinationLabel'),
           destLat:val('destinationLatitude'), destLng:val('destinationLongitude'),
+          transport:val('transportSymbol'),
           at:modified
         });
         missingRecords=0;

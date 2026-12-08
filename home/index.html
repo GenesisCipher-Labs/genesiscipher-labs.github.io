@@ -6,7 +6,7 @@
   <meta name="apple-itunes-app" content="app-id=6775227516">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mD4hSI6oQMSmDt7R4sdloj/P/RyhHgDBJLbzY7GJb3Y='; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.genesiscipherlabs.io; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dOSBvQ4q/vtcpAiQWQSoSI4NT5qvI0gEaDa+u1bRCTs='; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.genesiscipherlabs.io; form-action 'none'; base-uri 'none'">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#0c5c42">
   <title>Everyone home? · HomeSafe</title>
@@ -213,6 +213,11 @@
       if (code === "invalid_displayName") { return "Use plain text or emoji, no links."; }
       if (status === 429) { return "Too many tries. Wait a minute."; }
       return "Can't reach the board right now. Try again in a moment.";
+    },
+    // A trip length as the app writes it (formatTripETA): "45 min", "1 h", "1 h 35 min".
+    tripLength: function (minutes) {
+      var total = Math.max(0, Math.floor(minutes)), h = Math.floor(total / 60), m = total % 60;
+      return h === 0 ? total + " min" : h + " h" + (m ? " " + m + " min" : "");
     }
   };
   window.EveryoneHomePage = EH;
@@ -285,7 +290,7 @@
       var who = document.createElement("div"); who.className = "who";
       var name = document.createElement("b"); name.textContent = m.displayName + (me && me.memberId === m.memberId ? " (you)" : "");
       var detail = document.createElement("span"); detail.className = "small";
-      detail.textContent = (m.status === "home" ? "home ✓ " : "") + time(m.statusAt) + (m.etaMinutes ? " · about " + m.etaMinutes + " min" : "");
+      detail.textContent = (m.status === "home" ? "home ✓ " : "") + time(m.statusAt) + (m.etaMinutes ? " · about " + EH.tripLength(m.etaMinutes) : "");
       who.appendChild(name); who.appendChild(detail); li.appendChild(who);
       var chip = document.createElement("span"); chip.className = "chip " + m.status; chip.textContent = LABEL[m.status] || m.status;
       li.appendChild(chip);
@@ -298,7 +303,7 @@
       list.appendChild(li);
       if (opened === m.memberId) {
         var menu = document.createElement("li"); menu.className = "menu";
-        var hide = document.createElement("button"); hide.className = "button quiet"; hide.textContent = "Hide on this phone";
+        var hide = document.createElement("button"); hide.className = "button quiet"; hide.textContent = "Hide on this device";
         hide.addEventListener("click", function () { var s = load(); s.hidden = (s.hidden || []).concat([m.memberId]); save(s); opened = null; render(board); });
         var report = document.createElement("a"); report.className = "button quiet"; report.textContent = "Report name";
         report.href = "mailto:" + REPORT_TO + "?subject=" + encodeURIComponent("Everyone home? name report") +

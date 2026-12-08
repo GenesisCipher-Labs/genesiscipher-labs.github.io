@@ -1,0 +1,112 @@
+[data-walkthroughs] {
+  min-width: 0;
+  color: var(--demo-text);
+}
+.demo-selector {
+  min-width: 0;
+  padding: 0;
+  margin: 0 0 1rem;
+  border: 0;
+}
+.demo-selector legend {
+  padding: 0;
+  margin-bottom: .55rem;
+  font-weight: 700;
+}
+.demo-options {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  padding: .2rem;
+  border: 1px solid var(--demo-border);
+  border-radius: .9rem;
+}
+.demo-options label {
+  position: relative;
+  cursor: pointer;
+}
+.demo-options input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.demo-options span {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .45rem 1rem;
+  border-radius: .65rem;
+  font-weight: 650;
+}
+.demo-options input:checked + span {
+  background: var(--demo-active);
+  color: var(--demo-active-ink);
+}
+.demo-options input:focus-visible + span,
+[data-walkthroughs] summary:focus-visible {
+  outline: 3px solid var(--demo-focus);
+  outline-offset: 2px;
+}
+[data-walkthroughs]:has(#demo-iphone:checked) [data-film="android"],
+[data-walkthroughs]:has(#demo-android:checked) [data-film="iphone"] {
+  display: none;
+}
+[data-film] h2 {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  margin: 0 0 .75rem;
+}
+[data-film] video {
+  display: block;
+  width: min(100%, 280px, 31vh);
+  height: auto;
+  margin-inline: auto;
+  border: 1px solid var(--demo-border);
+  border-radius: .8rem;
+  background: var(--demo-border);
+}
+[data-film] summary {
+  cursor: pointer;
+  padding: .8rem 0;
+  font-weight: 650;
+}
+[data-film] details p {
+  margin: 0;
+  line-height: 1.5;
+}
+.demo-share button {
+  min-height: 44px;
+  padding: .45rem .85rem;
+  border: 1px solid var(--demo-border);
+  border-radius: .65rem;
+  color: var(--demo-text);
+  background: transparent;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.demo-share button:focus-visible, .demo-share input:focus-visible {
+  outline: 3px solid var(--demo-focus);
+  outline-offset: 2px;
+}
+.demo-share input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: .55rem;
+  margin-top: .55rem;
+  font: inherit;
+}
+.demo-share [role="status"]:not(:empty) {
+  display: block;
+  margin-top: .45rem;
+}
+@media (forced-colors: active) {
+  .demo-options input:checked + span {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+}

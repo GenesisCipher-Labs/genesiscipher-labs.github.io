@@ -29,6 +29,50 @@
       "target": "genesiscipher-labs.github.io/get/index.html"
     },
     {
+      "source": "genesiscipherlabs-HomeSafe-iOS/dist/get/walkthrough.css",
+      "target": "genesiscipher-labs.github.io/get/walkthrough.css"
+    },
+    {
+      "source": "genesiscipherlabs-HomeSafe-iOS/dist/get/walkthrough.js",
+      "target": "genesiscipher-labs.github.io/get/walkthrough.js"
+    },
+    {
+      "source": "genesiscipherlabs-HomeSafe-iOS/dist/get/android-airport-brief-poster.jpg",
+      "target": "genesiscipher-labs.github.io/get/android-airport-brief-poster.jpg"
+    },
+    {
+      "source": "genesiscipherlabs-HomeSafe-iOS/HomeSafe/Resources/CityGuidePlayback.mp4",
+      "target": "genesiscipherlabs-HomeSafe-iOS/dist/get/city-guide.mp4"
+    },
+    {
+      "source": "genesiscipherlabs-HomeSafe-iOS/dist/get/city-guide.mp4",
+      "target": "genesiscipher-labs.github.io/get/city-guide.mp4"
+    },
+    {
+      "source": "genesiscipherlabs-HomeSafe-Android/app/src/main/res/raw/airport_guide.mp4",
+      "target": "genesiscipherlabs-HomeSafe-iOS/dist/get/android-airport-brief.mp4"
+    },
+    {
+      "source": "genesiscipherlabs-HomeSafe-iOS/dist/get/android-airport-brief.mp4",
+      "target": "genesiscipher-labs.github.io/get/android-airport-brief.mp4"
+    },
+    {
+      "source": "genesiscipherlabs-Pact-Android/app/src/main/res/raw/brand_brief.mp4",
+      "target": "genesiscipher-labs.github.io/media/pact-android-brief.mp4"
+    },
+    {
+      "source": "genesiscipherlabs-HomeSafe-iOS/dist/get/city-guide-poster.jpg",
+      "target": "genesiscipher-labs.github.io/get/city-guide-poster.jpg"
+    },
+    {
+      "source": "genesiscipherlabs-HomeSafe-iOS/dist/get/city-guide-share.jpg",
+      "target": "genesiscipher-labs.github.io/get/city-guide-share.jpg"
+    },
+    {
+      "source": "genesiscipherlabs-Pact-iOS/Pact/Resources/InvoicePlayback.mp4",
+      "target": "genesiscipher-labs.github.io/media/pact-invoice.mp4"
+    },
+    {
       "source": "genesiscipherlabs-HomeSafe-iOS/dist/ghost/index.html",
       "target": "genesiscipher-labs.github.io/ghost/index.html"
     },

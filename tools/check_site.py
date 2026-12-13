@@ -14,6 +14,12 @@ ORIGIN = 'https://genesiscipher-labs.github.io'
 ROUTES = ['/', '/get/', '/track/', '/privacy/', '/terms/', '/privacy/android/',
           '/terms/android/', '/pact/', '/pact/support/', '/pact/privacy/',
           '/pact/android/privacy/', '/pact/terms/', '/404.html']
+STORE_LINKS = {
+    '/get/': ('https://apps.apple.com/app/id6775227516',
+              'https://play.google.com/store/apps/details?id=com.genesiscipher.homesafe'),
+    '/pact/': ('https://apps.apple.com/app/id6790888314',
+               'https://play.google.com/store/apps/details?id=com.genesiscipher.pact'),
+}
 
 
 class Page(HTMLParser):
@@ -26,6 +32,11 @@ class Page(HTMLParser):
         self.h1s = 0
         self.description = False
         self.title = False
+        self.blocks_indexing = False
+        self.share_image = None
+        self.videos = []
+        self.active_video = None
+        self.assets = []
         self.feed(text)
 
     def handle_starttag(self, tag, attrs):
@@ -38,12 +49,30 @@ class Page(HTMLParser):
             self.title = True
         if tag == 'meta' and a.get('name') == 'description' and a.get('content'):
             self.description = True
+        if tag == 'meta' and a.get('name', '').lower() in ('robots', 'googlebot'):
+            directives = re.split(r'[,\s]+', a.get('content', '').lower())
+            self.blocks_indexing |= 'noindex' in directives or 'none' in directives
+        if tag == 'meta' and a.get('property') == 'og:image':
+            self.share_image = a.get('content')
         if 'id' in a:
             self.ids.add(a['id'])
         if tag == 'a' and 'href' in a:
             self.links.append(a['href'])
+        if tag == 'link' and a.get('rel') == 'stylesheet':
+            self.assets.append(a.get('href', ''))
+        if tag == 'script' and 'src' in a:
+            self.assets.append(a['src'])
+        if tag == 'video':
+            self.active_video = {'attributes': a, 'sources': []}
+            self.videos.append(self.active_video)
+            self.assets.append(a.get('poster', ''))
+        if tag == 'source' and self.active_video is not None and a.get('type') == 'video/mp4':
+            self.active_video['sources'].append(a.get('src', ''))
+            self.assets.append(a.get('src', ''))
 
     def handle_endtag(self, tag):
+        if tag == 'video':
+            self.active_video = None
         if tag in ('script', 'style'):
             self.hidden -= 1
 
@@ -73,6 +102,33 @@ def main():
         text = path.read_text()
         page = Page(text)
         pages[route] = page
+        if route == '/':
+            if page.blocks_indexing:
+                failures.append('The app directory blocks search indexing')
+            for product, (apple_url, _) in STORE_LINKS.items():
+                if apple_url not in page.links or product not in page.links:
+                    failures.append(f'The app directory is missing a store or product link for {product}')
+        if route in STORE_LINKS:
+            if page.blocks_indexing:
+                failures.append(f'{route}: product page blocks search indexing')
+            image = urllib.parse.urlsplit(page.share_image or '')
+            if image.netloc != urllib.parse.urlsplit(ORIGIN).netloc or not output_path(build, image.path).is_file():
+                failures.append(f'{route}: missing publicly addressable share image')
+            sources = {src for video in page.videos for src in video['sources'] if src}
+            if len(page.videos) != 2 or len(sources) != 2 or not {'demo-iphone', 'demo-android'} <= page.ids:
+                failures.append(f'{route}: expected separate iPhone and Android walkthroughs')
+            for video in page.videos:
+                attrs = video['attributes']
+                if (len(video['sources']) != 1 or attrs.get('preload') != 'none' or 'autoplay' in attrs
+                        or not {'controls', 'playsinline'} <= attrs.keys() or not attrs.get('aria-label')):
+                    failures.append(f'{route}: expected an accessible, on-demand walkthrough')
+            for asset in page.assets:
+                url = urllib.parse.urlsplit(urllib.parse.urljoin(ORIGIN + route, asset))
+                if not asset or (url.netloc == image.netloc and not output_path(build, url.path).is_file()):
+                    failures.append(f'{route}: missing player asset {asset!r}')
+        for store_url in STORE_LINKS.get(route, ()):
+            if store_url not in page.links:
+                failures.append(f'{route}: missing download link to {store_url}')
         if page.h1s != 1 or not page.title:
             failures.append(f'{route}: expected one h1 and a title')
         if route != '/track/' and not page.description:
@@ -110,7 +166,10 @@ def main():
             with urllib.request.urlopen(request, timeout=30) as response:
                 actual = Page(response.read().decode())
             expected = pages[route]
-            return route, actual.words == expected.words and actual.links == expected.links
+            matches = actual.words == expected.words and actual.links == expected.links
+            if route in STORE_LINKS:
+                matches = matches and not actual.blocks_indexing and actual.share_image == expected.share_image
+            return route, matches
         with ThreadPoolExecutor(max_workers=5) as pool:
             for route, same in pool.map(fetch, pages):
                 if not same:

@@ -18,6 +18,12 @@ body:has(.app-directory) nav a { color: #343c43; }
 .app-directory a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; color: var(--accent); }
 .app-directory .install { padding: 0 .9rem; border-radius: 9px; background: var(--accent); color: white; font-weight: 650; text-decoration: none; }
 .app-directory a:focus-visible, .app-policies summary:focus-visible { outline: 3px solid #1966b4; outline-offset: 3px; }
+.pilot { margin: 1.8rem 0; }
+.pilot h2 { margin-bottom: .5rem; }
+.pilot p { margin: .4rem 0; }
+.pilot-options { display:flex; gap:.5rem; flex-wrap:wrap; margin:.8rem 0; }
+.pilot-options a { padding:.65rem 1rem; color:#173f48; border:1px solid #7a9296; border-radius:9px; font-weight:600; }
+.pilot-options a:hover { background:#edf5f2; }
 .app-policies { margin-top: 1rem; border-bottom: 1px solid #d2d9de; padding-bottom: .25rem; }
 .app-policies summary { cursor: pointer; padding: .65rem 0; font-weight: 600; }
 .app-policies p { margin: .5rem 0 1rem; }
@@ -48,6 +54,18 @@ body:has(.app-directory) nav a { color: #343c43; }
   </article>
 </div>
 
+
+<section class="pilot" aria-labelledby="pilot-title">
+  <h2 id="pilot-title">Try a pilot with your organisation</h2>
+  <p>Explore HomeSafe for staff or students travelling after dark, or test Pact with a creator agency that manages changing briefs and usage renewals.</p>
+  <div class="pilot-options">
+    <a href="mailto:genesiscipherlabs@gmail.com?subject=HomeSafe%20workplace%20pilot&amp;body=Hello%20GenesisCipher%20Labs%2C%0D%0A%0D%0AI%E2%80%99d%20like%20to%20discuss%20a%20pilot%20for%20%5Byour%20company%5D%20in%20%5Byour%20city%5D%20for%20about%20%5Bnumber%5D%20employees.%20Our%20priority%20is%20evening%20commutes.%20Could%20we%20discuss%20coverage%2C%20eligibility%20and%20pricing%3F%0D%0A">For employers</a>
+    <a href="mailto:genesiscipherlabs@gmail.com?subject=HomeSafe%20university%20pilot&amp;body=Hello%20GenesisCipher%20Labs%2C%0D%0A%0D%0AI%E2%80%99d%20like%20to%20discuss%20a%20pilot%20for%20%5Byour%20university%5D%20in%20%5Byour%20campus%20city%5D%20for%20about%20%5Bnumber%5D%20students.%20Our%20priority%20is%20travel%20after%20late%20classes.%20Could%20we%20discuss%20coverage%2C%20eligibility%20and%20pricing%3F%0D%0A">For universities</a>
+    <a href="mailto:genesiscipherlabs@gmail.com?subject=Pact%20agency%20pilot&amp;body=Hello%20GenesisCipher%20Labs%2C%0D%0A%0D%0AI%E2%80%99d%20like%20to%20discuss%20a%20pilot%20for%20%5Byour%20agency%5D%20in%20%5Byour%20country%5D%20for%20about%20%5Bnumber%5D%20creators.%20Our%20priority%20is%20extra%20work%20and%20usage%20renewals.%20Could%20we%20discuss%20coverage%2C%20eligibility%20and%20pricing%3F%0D%0A">For creator agencies</a>
+  </div>
+  <p><small>Each link opens a draft in your email app. Please leave out individual travel details, names, rosters and client documents.</small></p>
+</section>
+
 <details class="app-policies">
   <summary>Availability, privacy and terms</summary>
   <p>Both apps are available in most countries. HomeSafe features and city coverage vary by platform and version.</p>
@@ -66,3 +84,5 @@ body:has(.app-directory) nav a { color: #343c43; }
 [Pact support](/pact/support/) · [Email GenesisCipher Labs](mailto:genesiscipherlabs@gmail.com)
 
 Include the app name, platform, version and a brief description. Keep trip locations, invoices, bank details, tax identifiers and client information out of support emails.
+
+<p><small>Reference date · <time datetime="2026-09-20">September 20, 2026</time></small></p>

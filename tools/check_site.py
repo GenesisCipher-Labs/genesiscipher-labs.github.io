@@ -81,6 +81,18 @@ class Page(HTMLParser):
             self.words.extend(value.split())
 
 
+def check_pilot_links(page):
+    subjects = {'HomeSafe workplace pilot', 'HomeSafe university pilot', 'Pact agency pilot'}
+    for link in page.links:
+        url = urllib.parse.urlsplit(link)
+        if url.scheme != 'mailto' or url.path != 'genesiscipherlabs@gmail.com':
+            continue
+        fields = urllib.parse.parse_qs(url.query)
+        if set(fields) == {'subject', 'body'} and len(fields['subject']) == 1 and fields['body'][0].strip():
+            subjects.discard(fields['subject'][0])
+    return [f'Missing email draft for {subject}' for subject in sorted(subjects)]
+
+
 def output_path(build, route):
     path = build / route.lstrip('/')
     return path / 'index.html' if route.endswith('/') else path
@@ -103,6 +115,7 @@ def main():
         page = Page(text)
         pages[route] = page
         if route == '/':
+            failures.extend(check_pilot_links(page))
             if page.blocks_indexing:
                 failures.append('The app directory blocks search indexing')
             for product, (apple_url, _) in STORE_LINKS.items():

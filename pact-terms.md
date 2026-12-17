@@ -6,11 +6,13 @@ description: Terms for Pact.
 
 # Pact Terms
 
-Last updated: September 2, 2026
+Last updated: December 17, 2026
 
 These terms are between you and GenesisCipher Labs Private Limited. By using Pact, you agree to them.
 
-Pact is an invoicing and record-keeping tool, not accounting, tax, legal or financial advice. Automated extraction, calculations and documents may be wrong or unsuitable for your circumstances. You are responsible for checking every invoice, tax treatment, filing, payment record and message. Pact does not file returns, remit tax, collect payments or send messages for you.
+Pact is an invoicing and record-keeping tool, not accounting, tax, legal or financial advice. Automated extraction, calculations and documents may be wrong or unsuitable for your circumstances. You are responsible for checking every invoice, tax treatment, filing, payment record and message. Pact does not file returns, remit tax or send messages for you.
+
+Where available, you can use a separate payment portal and Stripe to collect a business invoice. Check the portal operator, payout account, currency, balance and fee before publishing. Stripe and the portal may charge separate fees. Their terms and eligibility requirements apply. Payment confirmation can take time, and a payment can later be refunded or disputed. Check your provider’s records before recording a receipt and reconcile subsequent changes. You are responsible for the underlying sale, customer service, refunds and disputes. Revoke outdated links through your portal. Disconnecting Pact leaves links active.
 
 Use Pact only for lawful work and content you are entitled to process. Keep independent copies of records you need. You retain responsibility for information you enter, documents you issue and destinations to which you send them.
 

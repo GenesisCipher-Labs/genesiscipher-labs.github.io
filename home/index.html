@@ -6,7 +6,7 @@
   <meta name="apple-itunes-app" content="app-id=6775227516">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-J/5TS0odJlStKAYHTvOqOjU/KCdZTu70sq8Wr8pJBhw='; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.genesiscipherlabs.io; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RGx94xcl0nKwu9OvqJamLW7PBKJxo/LknSjhGWT20AQ='; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.genesiscipherlabs.io; form-action 'none'; base-uri 'none'">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#005482">
   <title>Everyone home? · HomeSafe</title>
@@ -260,7 +260,9 @@
     var span = document.createElement("span"), glyph = EH.glyph(member.displayName);
     span.className = "avatar" + (/\p{Extended_Pictographic}/u.test(glyph) ? " emoji" : "") +
       (member.status === "home" ? " home" : "");
-    span.style.background = TINTS[EH.tint(member.memberId)];
+    var tint = EH.tint(member.memberId);
+    span.style.background = TINTS[tint];
+    if (tint === 0 || tint === 3 || tint === 5) span.style.color = "#0c1117"; // the bright tints, as in the app
     span.textContent = glyph;
     span.setAttribute("aria-hidden", "true");
     return span;

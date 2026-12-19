@@ -7,32 +7,36 @@
 <meta name="robots" content="noindex,nofollow" />
 <meta name="referrer" content="no-referrer" />
 <title>HomeSafe — live until they arrive</title>
-<!-- Leaflet (map) + OpenStreetMap tiles: no map API token needed, on-brand with HomeSafe's OSM use. -->
+<!-- Leaflet (map), with OpenStreetMap data drawn by MapLibre from OpenFreeMap: no account, key or cookie. -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css"
+      integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="" />
 <style>
   :root{
     --bg:#0b0e17; --card:rgba(20,24,38,.82); --stroke:rgba(255,255,255,.10);
-    --mint:#5cd4ff; --indigo:#7d8cff; --amber:#ffc24b; --coral:#ff6b6b; --ink:#eef1f8; --muted:#9aa3bd;
+    --sky:#33ccff; --gold:#ffcb3d; --amber:#ffc24b; --coral:#ff6b6b; --ink:#eef1f8; --muted:#9aa3bd;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif}
   #map{position:fixed;inset:0;background:var(--bg)}
   .leaflet-container{background:#0b0e17;font-family:inherit}
-  /* The map credit (CARTO's terms: shown in full, never covered) sits below the top bar, on the demo
+  /* The map credit (a licence term: shown in full, never covered) sits below the top bar, on the demo
      flag's line but at the other edge, so neither the bar's LIVE chip nor the flag can cover it. */
   .leaflet-top{top:calc(env(safe-area-inset-top) + 52px)}
+  .leaflet-container .leaflet-control-attribution{margin:0 0 0 8px;padding:2px 7px;border-radius:7px;font-size:10px;
+    background:rgba(11,14,23,.72);color:#c3cbe0;max-width:calc(100vw - 104px)}
   /* Top brand bar */
   .topbar{position:fixed;top:0;left:0;right:0;z-index:600;display:flex;align-items:center;gap:9px;
     padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;
     background:linear-gradient(180deg,rgba(11,14,23,.92),rgba(11,14,23,0))}
   .brand{margin:0;font-weight:800;letter-spacing:.2px;font-size:15px}
   .live{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-weight:800;font-size:12px;
-    letter-spacing:.6px;color:var(--mint);text-transform:uppercase}
-  .live .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(92,212,255,.7);
+    letter-spacing:.6px;color:var(--sky);text-transform:uppercase}
+  .live .dot{width:8px;height:8px;border-radius:50%;background:var(--sky);box-shadow:0 0 0 0 rgba(51,204,255,.7);
     animation:pulse 1.8s infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(92,212,255,.6)}70%{box-shadow:0 0 0 9px rgba(92,212,255,0)}100%{box-shadow:0 0 0 0 rgba(92,212,255,0)}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(51,204,255,.6)}70%{box-shadow:0 0 0 9px rgba(51,204,255,0)}100%{box-shadow:0 0 0 0 rgba(51,204,255,0)}}
   /* Bottom status card, standing clear of the footer's two lines */
   .card{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 28px);z-index:600;
     background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
@@ -47,18 +51,18 @@
   .km{font-size:15px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
   .due{margin-top:4px;font-size:14px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
   .score{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:13px;
-    padding:7px 12px;border-radius:999px;background:rgba(125,140,255,.16);border:1px solid rgba(125,140,255,.32)}
+    padding:7px 12px;border-radius:999px;background:rgba(51,204,255,.16);border:1px solid rgba(51,204,255,.32)}
   .score .num{font-size:16px;font-variant-numeric:tabular-nums}
   .foot{margin-top:12px;display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);font-weight:600}
   .ago{margin-left:auto;font-variant-numeric:tabular-nums}
   /* Puck */
   .puck-wrap{position:relative}
-  .puck{width:18px;height:18px;border-radius:50%;background:var(--indigo);border:3px solid #fff;
-    box-shadow:0 0 0 6px rgba(125,140,255,.28),0 2px 8px rgba(0,0,0,.5)}
-  .puck-ring{position:absolute;inset:-12px;border-radius:50%;border:2px solid rgba(125,140,255,.45);
+  .puck{width:18px;height:18px;border-radius:50%;background:var(--sky);border:3px solid #fff;
+    box-shadow:0 0 0 6px rgba(51,204,255,.28),0 2px 8px rgba(0,0,0,.5)}
+  .puck-ring{position:absolute;inset:-12px;border-radius:50%;border:2px solid rgba(51,204,255,.45);
     animation:ring 2.4s infinite ease-out}
   @keyframes ring{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.5);opacity:0}}
-  .dest-pin{width:14px;height:14px;border-radius:50% 50% 50% 0;background:var(--mint);transform:rotate(-45deg);
+  .dest-pin{width:14px;height:14px;border-radius:50% 50% 50% 0;background:var(--gold);transform:rotate(-45deg);
     border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}
   /* End overlay */
   .overlay{position:fixed;inset:0;z-index:700;display:none;align-items:center;justify-content:center;
@@ -67,7 +71,7 @@
   @keyframes fade{from{opacity:0}to{opacity:1}}
   .endcard{text-align:center;padding:34px 30px;max-width:340px}
   .endmark{width:88px;height:88px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;
-    font-size:44px;background:rgba(92,212,255,.16);border:1px solid rgba(92,212,255,.4)}
+    font-size:44px;background:rgba(51,204,255,.16);border:1px solid rgba(51,204,255,.4)}
   .endtitle{font-size:24px;font-weight:850;margin-bottom:8px}
   .endsub{font-size:14.5px;color:var(--muted);line-height:1.45}
   .privacy{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 2px);z-index:590;
@@ -80,13 +84,13 @@
      a growth prompt on a fear moment is a dark pattern). */
   .cardcta{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;
     padding-top:11px;border-top:1px solid var(--stroke);
-    font-size:12px;font-weight:700;color:var(--indigo);text-decoration:none}
+    font-size:12px;font-weight:700;color:var(--sky);text-decoration:none}
   .cardcta .arrow{opacity:.7}
   .endcta{margin-top:16px;font-size:12.5px;color:var(--muted);line-height:1.45}
   .getapp{display:inline-flex;align-items:center;gap:8px;margin-top:18px;
     padding:13px 24px;border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;
-    color:#03111d;background:linear-gradient(135deg,var(--mint),#99e4ff);
-    box-shadow:0 10px 28px rgba(92,212,255,.4)}
+    color:#03111d;background:linear-gradient(135deg,var(--sky),#99e4ff);
+    box-shadow:0 10px 28px rgba(51,204,255,.4)}
   .getapp .arrow{opacity:.65;font-weight:700}
 </style>
 </head>
@@ -105,7 +109,7 @@
       <div class="eta"><span aria-hidden="true"><span id="etaMin">—</span><small id="etaUnit">min</small></span><span class="sr" id="etaSpoken">Time remaining unavailable</span></div>
       <div class="km"><span id="distLead"></span><span id="distKm">—</span> <span id="distUnit">km</span> <span id="distTail">left</span></div>
       <div class="score" id="scoreChip" style="display:none" title="HomeSafe safety rating — a rating from available signals, not a guarantee">
-        <span>🛡️</span><span class="num" id="score"></span>
+        <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#33ccff" d="M12 1.8 20.4 5v6.4c0 5-3.4 9-8.4 10.8-5-1.8-8.4-5.8-8.4-10.8V5z"/></svg><span class="num" id="score"></span>
       </div>
     </div>
     <div class="due" id="dueLine" style="display:none"></div>
@@ -120,7 +124,7 @@
 
   <div class="overlay" id="overlay">
     <div class="endcard">
-      <div class="endmark" id="endMark">💚</div>
+      <div class="endmark" id="endMark">💙</div>
       <div class="endtitle" id="endTitle">They arrived</div>
       <div class="endsub" id="endSub">The live link has closed — thanks for keeping watch.</div>
       <div class="endcta" id="endCta" style="display:none">Plan safer trips and keep your people updated, too.</div>
@@ -130,6 +134,10 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"
+          integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin=""></script>
+  <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"
+          integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin=""></script>
   <!-- CloudKit JS — only used in LIVE mode to read the public token-keyed record. Demo mode needs nothing. -->
   <script src="https://cdn.apple-cloudkit.com/ck/2/cloudkit.js"></script>
   <script>
@@ -155,12 +163,11 @@
   };
 
   // ── Map setup (Leaflet + OSM, dark-tuned) ──
-  const map = L.map('map', { zoomControl:false, attributionControl:false }).setView([28.6139,77.2090], 14);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    maxZoom: 19, subdomains:'abcd'
-  }).addTo(map);
+  const map = L.map('map', { zoomControl:false, attributionControl:false, maxZoom:19 }).setView([28.6139,77.2090], 14);
+  // A browser without WebGL draws no streets; the marker and the card still say where the trip is.
+  try { L.maplibreGL({ style:'https://tiles.openfreemap.org/styles/dark', attributionControl:{ customAttribution:'' } }).addTo(map); } catch (e) {}
   L.control.attribution({prefix:false, position:'topleft'})
-    .addAttribution('© OpenStreetMap contributors, © CARTO').addTo(map);
+    .addAttribution('OpenFreeMap © OpenMapTiles Data from OpenStreetMap').addTo(map);
 
   const puckIcon = L.divIcon({className:'', html:'<div class="puck-wrap"><div class="puck-ring"></div><div class="puck"></div></div>', iconSize:[18,18], iconAnchor:[9,9]});
   const destIcon = L.divIcon({className:'', html:'<div class="dest-pin"></div>', iconSize:[14,14], iconAnchor:[7,14]});
@@ -293,8 +300,8 @@
   // THREE end states, and ONLY the arrival tombstone may claim the green one.
   //
   // This page used to take a boolean, and both of its inferences were BACKWARDS:
-  //   • record deleted (a purge — she cancelled, or ended early)      → "Made it safe 💚"
-  //   • no fresh update for 180 s (HER PHONE DIED MID-WALK)           → "Made it safe 💚"
+  //   • record deleted (a purge — she cancelled, or ended early)      → "Made it safe 💙"
+  //   • no fresh update for 180 s (HER PHONE DIED MID-WALK)           → "Made it safe 💙"
   //   • the real arrival (tombstone, no coords → render threw → catch) → the neutral fallback
   // So the one event this whole net exists to catch — updates stop — told her trusted person
   // she got home safe, and an actual arrival showed the ambiguous message. The phone has been
@@ -320,7 +327,7 @@
     document.getElementById('liveBadge').style.display='none';
     var mark, title, sub;
     if(state === 'arrived'){
-      mark = '💚'; title = 'They arrived';
+      mark = '💙'; title = 'They arrived';
       sub = 'The live link has closed — thanks for keeping watch.';
     } else if(state === 'silent'){
       mark = '🛡️'; title = 'No updates for a few minutes';
@@ -381,7 +388,7 @@
   // `CloudKit.configure` (the commonest being that the CloudKit JS bundle never loaded, so the
   // global is undefined) — called `runDemo(true)`. `runDemo` is a SCRIPTED Ferry Building → Union
   // Market walk: it animates a puck, counts an ETA down, prints `score: 82`, and after 42 s calls
-  // `showEnded('arrived')` → "Made it safe 💚" plus the install CTA.
+  // `showEnded('arrived')` → "Made it safe 💙" plus the install CTA.
   //
   // So a guardian who opened a genuine share link for someone walking home in San Francisco, on a
   // flaky connection, watched a fabricated trip across San Francisco and was then told the person arrived
@@ -497,7 +504,7 @@
                  [37.7897,-122.4046],[37.7886,-122.4060],[37.7879,-122.4074]];
     const dest=route[route.length-1];
     destMarker=L.marker(dest,{icon:destIcon}).addTo(map);
-    trail=L.polyline([route[0]],{color:'#7d8cff',weight:5,opacity:.55}).addTo(map);
+    trail=L.polyline([route[0]],{color:'#33ccff',weight:5,opacity:.7}).addTo(map);
     map.fitBounds(L.latLngBounds(route).pad(0.35));
     const totalMs=42000, started=Date.now();
     function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];}

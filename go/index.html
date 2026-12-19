@@ -20,11 +20,11 @@
     the same rules, and Tools/make_venue_qr prints the stickers.
   -->
   <style>
-    :root { --ground: #f3f6f4; --card: rgba(255, 255, 255, 0.78); --ink: #0d121f; --ink2: #47534d;
-            --accent: #12805c; --on-accent: #ffffff; --night: #0d231c; --lamp: #f2c74d; }
+    :root { --ground: #f3f6f8; --card: rgba(255, 255, 255, 0.78); --ink: #0d121f; --ink2: #475159;
+            --accent: #0076b9; --on-accent: #ffffff; --night: #051f31; --lamp: #f2c74d; }
     @media (prefers-color-scheme: dark) {
-      :root { --ground: #08120e; --card: rgba(255, 255, 255, 0.07); --ink: #eef4f1; --ink2: #a9b8b0;
-              --accent: #3fbf8f; --on-accent: #08120e; }
+      :root { --ground: #05111a; --card: rgba(255, 255, 255, 0.07); --ink: #eef3f7; --ink2: #a9b6c0;
+              --accent: #33ccff; --on-accent: #05111a; }
     }
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
@@ -48,8 +48,8 @@
 <body>
   <main>
     <svg class="street" viewBox="0 0 360 120" role="img" aria-label="A lit street at night">
-      <rect x="0" y="92" width="360" height="28" fill="#16352b"/>
-      <rect x="0" y="104" width="360" height="3" fill="#2f5a4a"/>
+      <rect x="0" y="92" width="360" height="28" fill="#0b3049"/>
+      <rect x="0" y="104" width="360" height="3" fill="#23546f"/>
       <g fill="#f2c74d">
         <circle cx="30" cy="40" r="6"/><circle cx="90" cy="40" r="6"/><circle cx="150" cy="40" r="6"/>
         <circle cx="210" cy="40" r="6"/><circle cx="270" cy="40" r="6"/><circle cx="330" cy="40" r="6"/>
@@ -59,7 +59,7 @@
         <polygon points="144,46 156,46 172,92 128,92"/><polygon points="204,46 216,46 232,92 188,92"/>
         <polygon points="264,46 276,46 292,92 248,92"/><polygon points="324,46 336,46 352,92 308,92"/>
       </g>
-      <g stroke="#5e7d71" stroke-width="3"><line x1="30" y1="46" x2="30" y2="92"/><line x1="90" y1="46" x2="90" y2="92"/>
+      <g stroke="#5a7a8c" stroke-width="3"><line x1="30" y1="46" x2="30" y2="92"/><line x1="90" y1="46" x2="90" y2="92"/>
         <line x1="150" y1="46" x2="150" y2="92"/><line x1="210" y1="46" x2="210" y2="92"/>
         <line x1="270" y1="46" x2="270" y2="92"/><line x1="330" y1="46" x2="330" y2="92"/></g>
     </svg>

@@ -10,7 +10,7 @@ body:has(.app-directory) { max-width: 920px; }
 body:has(.app-directory) nav { align-items: center; gap: .75rem; }
 body:has(.app-directory) nav a { color: #343c43; }
 .app-directory { display: grid; gap: .85rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,340px),1fr)); }
-.app-directory article { --accent: #07584c; background: #edf5f2; border: 1px solid #d1e2dc; border-radius: 16px; padding: clamp(16px,3vw,26px); }
+.app-directory article { --accent: #005482; background: #e9f6fd; border: 1px solid #c6e4f5; border-radius: 16px; padding: clamp(16px,3vw,26px); }
 .app-directory article:last-child { --accent: #492c83; background: #f4f0fa; border-color: #dfd5ea; }
 .app-directory h2 { margin: 0; font-size: 1.55rem; }
 .app-directory p { margin: .35rem 0 .75rem; }

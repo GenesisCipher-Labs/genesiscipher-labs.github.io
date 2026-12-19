@@ -6,9 +6,9 @@
   <meta name="apple-itunes-app" content="app-id=6775227516">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dOSBvQ4q/vtcpAiQWQSoSI4NT5qvI0gEaDa+u1bRCTs='; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.genesiscipherlabs.io; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-J/5TS0odJlStKAYHTvOqOjU/KCdZTu70sq8Wr8pJBhw='; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.genesiscipherlabs.io; form-action 'none'; base-uri 'none'">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#0c5c42">
+  <meta name="theme-color" content="#005482">
   <title>Everyone home? · HomeSafe</title>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="HomeSafe">
@@ -29,13 +29,13 @@
     Source: the HomeSafe app repository's dist/home/index.html; EveryoneHomeLink.swift builds the links.
   -->
   <style>
-    :root { --ground: #f3f6f4; --card: rgba(255, 255, 255, 0.78); --ink: #0e1512; --ink2: #47524c;
-            --accent: #12805c; --accent-deep: #0c5c42; --on-accent: #ffffff; --line: rgba(14, 21, 18, 0.12);
-            --out: #6a4fd6; --heading: #2f6fe0; --home: #12805c; --chip-ink: #ffffff; }
+    :root { --ground: #f3f6f8; --card: rgba(255, 255, 255, 0.78); --ink: #0c141b; --ink2: #475058;
+            --accent: #0076b9; --accent-deep: #005482; --on-accent: #ffffff; --line: rgba(14, 21, 18, 0.12);
+            --out: #6a4fd6; --heading: #2f6fe0; --home: #0076b9; --chip-ink: #ffffff; }
     @media (prefers-color-scheme: dark) {
-      :root { --ground: #08110d; --card: rgba(255, 255, 255, 0.07); --ink: #eef4f0; --ink2: #a9b8b0;
-              --accent: #3fbf8f; --accent-deep: #12805c; --on-accent: #06120c; --line: rgba(255, 255, 255, 0.12);
-              --out: #b19cff; --heading: #7fb0ff; --home: #3fbf8f; --chip-ink: #06120c; }
+      :root { --ground: #051018; --card: rgba(255, 255, 255, 0.07); --ink: #eef3f7; --ink2: #a9b6c0;
+              --accent: #33ccff; --accent-deep: #0076b9; --on-accent: #03121c; --line: rgba(255, 255, 255, 0.12);
+              --out: #b19cff; --heading: #7fb0ff; --home: #33ccff; --chip-ink: #03121c; }
     }
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; padding: 20px 16px 40px; background: var(--ground); color: var(--ink);
@@ -108,15 +108,15 @@
 <body>
   <main>
     <div class="brand" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg>HomeSafe
+      <svg viewBox="86 120 852 852"><path fill="none" stroke="currentColor" stroke-width="102" stroke-linecap="round" stroke-linejoin="round" d="M140 924C226 880 320 850 432 850H690C786 850 838 798 838 702V548C838 476 816 434 764 388L600 244C544 195 480 195 424 244L260 388C208 434 186 476 186 548V584C186 664 234 708 306 708H392C470 708 512 664 512 592V556"/><circle cx="512" cy="556" r="106" fill="#ffcb3d"/></svg>HomeSafe
     </div>
     <section class="card" id="intro">
       <svg class="art" viewBox="0 0 120 120" aria-hidden="true">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c5c42"/><stop offset="1" stop-color="#382e8c"/></linearGradient></defs>
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#005482"/><stop offset="1" stop-color="#382e8c"/></linearGradient></defs>
         <rect width="120" height="120" rx="22" fill="url(#g)"/>
         <rect x="34" y="52" width="3" height="40" rx="1.5" fill="#fff" opacity=".3"/>
         <circle cx="35.5" cy="48" r="6" fill="#f2c74d"/>
-        <path d="M78 34 56 52h6v26h32V52h6z" fill="#3fbf8f"/>
+        <path d="M78 34 56 52h6v26h32V52h6z" fill="#33ccff"/>
         <circle class="dot" cx="70" cy="88" r="7" fill="#f2c74d" stroke="#fff" stroke-width="1.5"/>
         <circle class="dot" cx="80" cy="88" r="7" fill="#5294fa" stroke="#fff" stroke-width="1.5"/>
         <circle class="dot" cx="90" cy="88" r="7" fill="#946bf2" stroke="#fff" stroke-width="1.5"/>
@@ -178,7 +178,7 @@
   "use strict";
   var API = "https://api.genesiscipherlabs.io";
   var REPORT_TO = "genesiscipherlabs@gmail.com";
-  var TINTS = ["#3fbf8f", "#5294fa", "#946bf2", "#f2c74d", "#6673eb", "#5cdb9e"];
+  var TINTS = ["#33ccff", "#5294fa", "#946bf2", "#f2c74d", "#6673eb", "#6bd9ff"];
   var EMOJI = ["🌙", "🎉", "🦊", "🐼", "🌻", "⭐️", "🎧", "🍕"];
   var LABEL = { out: "out", heading_home: "heading home", home: "home ✓" };
 

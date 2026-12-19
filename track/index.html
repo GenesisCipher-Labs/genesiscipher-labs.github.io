@@ -13,7 +13,7 @@
 <style>
   :root{
     --bg:#0b0e17; --card:rgba(20,24,38,.82); --stroke:rgba(255,255,255,.10);
-    --mint:#5ce0a0; --indigo:#7d8cff; --amber:#ffc24b; --coral:#ff6b6b; --ink:#eef1f8; --muted:#9aa3bd;
+    --mint:#5cd4ff; --indigo:#7d8cff; --amber:#ffc24b; --coral:#ff6b6b; --ink:#eef1f8; --muted:#9aa3bd;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
@@ -30,9 +30,9 @@
   .brand{margin:0;font-weight:800;letter-spacing:.2px;font-size:15px}
   .live{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-weight:800;font-size:12px;
     letter-spacing:.6px;color:var(--mint);text-transform:uppercase}
-  .live .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(92,224,160,.7);
+  .live .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(92,212,255,.7);
     animation:pulse 1.8s infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(92,224,160,.6)}70%{box-shadow:0 0 0 9px rgba(92,224,160,0)}100%{box-shadow:0 0 0 0 rgba(92,224,160,0)}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(92,212,255,.6)}70%{box-shadow:0 0 0 9px rgba(92,212,255,0)}100%{box-shadow:0 0 0 0 rgba(92,212,255,0)}}
   /* Bottom status card, standing clear of the footer's two lines */
   .card{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 28px);z-index:600;
     background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
@@ -67,7 +67,7 @@
   @keyframes fade{from{opacity:0}to{opacity:1}}
   .endcard{text-align:center;padding:34px 30px;max-width:340px}
   .endmark{width:88px;height:88px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;
-    font-size:44px;background:rgba(92,224,160,.16);border:1px solid rgba(92,224,160,.4)}
+    font-size:44px;background:rgba(92,212,255,.16);border:1px solid rgba(92,212,255,.4)}
   .endtitle{font-size:24px;font-weight:850;margin-bottom:8px}
   .endsub{font-size:14.5px;color:var(--muted);line-height:1.45}
   .privacy{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 2px);z-index:590;
@@ -85,15 +85,15 @@
   .endcta{margin-top:16px;font-size:12.5px;color:var(--muted);line-height:1.45}
   .getapp{display:inline-flex;align-items:center;gap:8px;margin-top:18px;
     padding:13px 24px;border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;
-    color:#07130d;background:linear-gradient(135deg,var(--mint),#8fe9c6);
-    box-shadow:0 10px 28px rgba(92,224,160,.4)}
+    color:#03111d;background:linear-gradient(135deg,var(--mint),#99e4ff);
+    box-shadow:0 10px 28px rgba(92,212,255,.4)}
   .getapp .arrow{opacity:.65;font-weight:700}
 </style>
 </head>
 <body>
   <div id="map"></div>
   <div class="topbar">
-    <span style="font-size:17px">🛡️</span>
+    <svg width="22" height="22" viewBox="86 120 852 852" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="102" stroke-linecap="round" stroke-linejoin="round" d="M140 924C226 880 320 850 432 850H690C786 850 838 798 838 702V548C838 476 816 434 764 388L600 244C544 195 480 195 424 244L260 388C208 434 186 476 186 548V584C186 664 234 708 306 708H392C470 708 512 664 512 592V556"/><circle cx="512" cy="556" r="106" fill="#ffcb3d"/></svg>
     <h1 class="brand">HomeSafe</h1>
     <span class="live" id="liveBadge"><span class="dot"></span>Live</span>
   </div>
@@ -113,7 +113,7 @@
       <span id="modeLine">Following live</span>
       <span class="ago" id="ago">updated just now</span>
     </div>
-    <a class="cardcta" href="https://genesiscipher-labs.github.io/get/" target="_blank" rel="noopener">🛡️ Get HomeSafe — plan your own safe trips <span class="arrow">↗</span></a>
+    <a class="cardcta" href="https://genesiscipher-labs.github.io/get/" target="_blank" rel="noopener">Get HomeSafe — plan your own safe trips <span class="arrow">↗</span></a>
   </div>
 
   <div class="privacy">Shared just for this journey — the link closes when they arrive, or sooner if sharing stops.</div>

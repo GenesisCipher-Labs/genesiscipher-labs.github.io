@@ -363,7 +363,7 @@
 <style>
   :root{
     --bg:#0b0e17; --card:rgba(20,24,38,.72); --stroke:rgba(255,255,255,.10);
-    --mint:#5ce0a0; --indigo:#7d8cff; --amber:#ffc24b; --ink:#eef1f8; --muted:#9aa3bd;
+    --mint:#5cd4ff; --indigo:#7d8cff; --amber:#ffc24b; --ink:#eef1f8; --muted:#9aa3bd;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
@@ -373,12 +373,11 @@
   body::before{content:"";position:fixed;inset:0;z-index:-1;
     background:
       radial-gradient(60% 45% at 20% 8%, rgba(125,140,255,.20), transparent 60%),
-      radial-gradient(55% 40% at 85% 12%, rgba(92,224,160,.16), transparent 60%),
+      radial-gradient(55% 40% at 85% 12%, rgba(92,212,255,.16), transparent 60%),
       radial-gradient(70% 50% at 50% 100%, rgba(125,140,255,.10), transparent 60%)}
   .wrap{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 40px) 22px calc(env(safe-area-inset-bottom) + 40px);
     min-height:100dvh;display:flex;flex-direction:column}
   .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;letter-spacing:.2px}
-  .brand .shield{font-size:20px}
   .hero{margin-top:auto;padding-top:34px}
   h1{font-size:34px;line-height:1.12;font-weight:850;letter-spacing:-.5px;margin:0 0 14px}
   h1 .accent{color:var(--mint)}
@@ -406,7 +405,7 @@
   @media (max-width:380px){ h1{font-size:30px} }
 .faq{margin:32px 0;text-align:left}.faq h2{font-size:1.4rem}.faq details{border-top:1px solid var(--stroke);padding:16px 0}.faq summary{cursor:pointer;font-size:1rem;line-height:1.5}.faq p{font-size:1rem;line-height:1.6;color:var(--muted)}.foot{flex-wrap:wrap}a:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
 .stores{justify-content:flex-start}.store:not(:first-child){background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--muted)}
-.guide-film{margin:26px 0;padding:clamp(14px,4vw,22px);border:1px solid var(--stroke);border-radius:20px;background:var(--card);--demo-text:var(--ink);--demo-border:#425064;--demo-active:var(--mint);--demo-active-ink:#0d2318;--demo-focus:var(--mint)}
+.guide-film{margin:26px 0;padding:clamp(14px,4vw,22px);border:1px solid var(--stroke);border-radius:20px;background:var(--card);--demo-text:var(--ink);--demo-border:#425064;--demo-active:var(--mint);--demo-active-ink:#05202f;--demo-focus:var(--mint)}
 .guide-film details p{color:var(--muted)}
 </style>
 <link rel="stylesheet" href="./walkthrough.css">
@@ -415,7 +414,7 @@
 <body>
 <!-- Community reporting is disabled in this build for all markets pending an authenticated Production SafetyReport schema, index, and role probe. -->
   <div class="wrap">
-    <div class="brand"><span class="shield">🛡️</span><span>HomeSafe</span></div>
+    <div class="brand"><svg width="24" height="24" viewBox="86 120 852 852" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="102" stroke-linecap="round" stroke-linejoin="round" d="M140 924C226 880 320 850 432 850H690C786 850 838 798 838 702V548C838 476 816 434 764 388L600 244C544 195 480 195 424 244L260 388C208 434 186 476 186 548V584C186 664 234 708 306 708H392C470 708 512 664 512 592V556"/><circle cx="512" cy="556" r="106" fill="#ffcb3d"/></svg><span>HomeSafe</span></div>
 
     <div class="hero">
       <h1>Choose your <span class="accent">way home.</span></h1>

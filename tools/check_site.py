@@ -11,7 +11,7 @@ import urllib.parse
 import urllib.request
 
 ORIGIN = 'https://genesiscipher-labs.github.io'
-ROUTES = ['/', '/get/', '/track/', '/privacy/', '/terms/', '/privacy/android/',
+ROUTES = ['/', '/get/', '/cities/', '/track/', '/privacy/', '/terms/', '/privacy/android/',
           '/terms/android/', '/pact/', '/pact/support/', '/pact/privacy/',
           '/pact/android/privacy/', '/pact/terms/', '/404.html']
 STORE_LINKS = {

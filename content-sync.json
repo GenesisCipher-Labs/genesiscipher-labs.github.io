@@ -29,6 +29,10 @@
       "target": "genesiscipher-labs.github.io/get/index.html"
     },
     {
+      "source": "genesiscipherlabs-HomeSafe-iOS/dist/cities/index.html",
+      "target": "genesiscipher-labs.github.io/cities/index.html"
+    },
+    {
       "source": "genesiscipherlabs-HomeSafe-iOS/dist/get/walkthrough.css",
       "target": "genesiscipher-labs.github.io/get/walkthrough.css"
     },
@@ -125,10 +129,5 @@
       "target": "genesiscipherlabs-Pact-Android/dist/terms.md"
     }
   ],
-  "repositoryMirrors": [
-    {
-      "source": "genesiscipher-labs.github.io",
-      "target": "gcl-privacy-policy"
-    }
-  ]
+  "repositoryMirrors": []
 }

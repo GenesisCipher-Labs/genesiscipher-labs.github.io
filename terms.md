@@ -24,9 +24,9 @@ The current visionOS edition keeps only a destination draft or verified destinat
 
 ## Coverage on iPhone and iPad
 
-HomeSafe on iPhone and iPad rates routes in mapped parts of 1000 cities. The full list is in the app, in Travel tools under City guide, and at [genesiscipher-labs.github.io/cities](https://genesiscipher-labs.github.io/cities/). Every listed city has offline place and street search. In-app route planning is withheld in Beijing and Shanghai in this build; their on-device directories and user-initiated emergency dialing remain available.
+HomeSafe on iPhone and iPad rates routes in mapped parts of cities in 87 countries and territories. The full list is in the app, in Travel tools under City guide, and at [genesiscipher-labs.github.io/cities](https://genesiscipher-labs.github.io/cities/). Every listed city has offline place and street search. In-app route planning is withheld in Beijing and Shanghai in this build; their on-device directories and user-initiated emergency dialing remain available.
 
-Not every version covers every city: HomeSafe 2.6.0 and earlier cover 101 of them or fewer and rate routes in up to 49. The terms screen inside the app describes the version you have.
+Not every version covers every city: HomeSafe 2.6.0 and earlier cover fewer of them. The terms screen inside the app describes the version you have.
 
 What you see differs by city. In most cities HomeSafe has no local calibration: it compares routes with the same neutral settings and marks the rating as a rough guide. Street lighting is what OpenStreetMap contributors had mapped by the survey date; it does not show whether a light works tonight. Fares, transit lines, last trains, official warnings and other live data appear only in cities where HomeSafe has a source for them. Where something is missing, HomeSafe leaves it out. Missing data is treated as neutral and is never an all-clear.
 

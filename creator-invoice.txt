@@ -1,0 +1,20 @@
+INVOICE [number]                       [currency]
+Issued [date]                          Due [date]
+
+From [creator or business name, address and email]
+Bill to [client billing name, address and contact]
+Campaign [name]                        PO [if applicable]
+
+DESCRIPTION                                AMOUNT
+[Deliverable, quantity and rate]           [     ]
+[Agreed usage, platforms and dates]        [     ]
+[Other agreed expenses]                    [     ]
+
+Subtotal                                   [     ]
+Tax if applicable                          [     ]
+Less payment already received             -[     ]
+BALANCE DUE                                [     ]
+
+Payment terms [as agreed]
+Payment method [instructions or payment link]
+Payment reference [invoice number]

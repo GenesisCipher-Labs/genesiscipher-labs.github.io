@@ -50,6 +50,7 @@ body:has(.app-directory) nav a { color: #343c43; }
     <div class="actions">
       <a class="install" href="https://apps.apple.com/app/id6790888314" aria-label="Get Pact on the App Store">Get on the App Store</a>
       <a href="/pact/" aria-label="Pact features and Android">Features and Android</a>
+      <a href="/pact/ugc-invoice-template/">Free UGC invoice template</a>
     </div>
   </article>
 </div>

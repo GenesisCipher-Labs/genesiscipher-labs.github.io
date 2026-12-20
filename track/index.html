@@ -21,7 +21,7 @@
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif}
   #map{position:fixed;inset:0;background:var(--bg)}
-  .leaflet-container{background:#0b0e17;font-family:inherit}
+  .leaflet-container{background:#45516e;font-family:inherit} /* the map's own ground, so it does not flash */
   /* The map credit (a licence term: shown in full, never covered) sits below the top bar, on the demo
      flag's line but at the other edge, so neither the bar's LIVE chip nor the flag can cover it. */
   .leaflet-top{top:calc(env(safe-area-inset-top) + 52px)}
@@ -75,10 +75,10 @@
   .endtitle{font-size:24px;font-weight:850;margin-bottom:8px}
   .endsub{font-size:14.5px;color:var(--muted);line-height:1.45}
   .privacy{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 2px);z-index:590;
-    text-align:center;font-size:10.5px;color:rgba(154,163,189,.7);pointer-events:none}
+    text-align:center;font-size:10.5px;color:#dbe4f5;text-shadow:0 1px 3px rgba(11,14,23,.9);pointer-events:none}
   .demoflag{position:fixed;top:calc(env(safe-area-inset-top) + 52px);right:14px;z-index:600;
     font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--amber);
-    background:rgba(255,194,75,.14);border:1px solid rgba(255,194,75,.34);padding:4px 9px;border-radius:999px;display:none}
+    background:rgba(11,14,23,.72);border:1px solid rgba(255,194,75,.34);padding:4px 9px;border-radius:999px;display:none}
   /* Install CTA — a tasteful "get the app" affordance. Persistent + subtle on the live card;
      prominent ONLY on the genuine arrival end-state (never the 'silent'/'closed' worry states —
      a growth prompt on a fear moment is a dark pattern). */
@@ -165,7 +165,7 @@
   // ── Map setup (Leaflet + OSM, dark-tuned) ──
   const map = L.map('map', { zoomControl:false, attributionControl:false, maxZoom:19 }).setView([28.6139,77.2090], 14);
   // A browser without WebGL draws no streets; the marker and the card still say where the trip is.
-  try { L.maplibreGL({ style:'https://tiles.openfreemap.org/styles/dark', attributionControl:{ customAttribution:'' } }).addTo(map); } catch (e) {}
+  try { L.maplibreGL({ style:'https://tiles.openfreemap.org/styles/fiord', attributionControl:{ customAttribution:'' } }).addTo(map); } catch (e) {}
   L.control.attribution({prefix:false, position:'topleft'})
     .addAttribution('OpenFreeMap © OpenMapTiles Data from OpenStreetMap').addTo(map);
 
@@ -267,7 +267,10 @@
     if(s.destLat!=null && s.destLng!=null){
       if(!destMarker) destMarker=L.marker([s.destLat,s.destLng],{icon:destIcon}).addTo(map);
     }
-    map.setView(ll, Math.max(map.getZoom(),15), {animate:true});
+    // Re-centre only once they have moved on the screen: a map that is moved on every update never
+    // rests long enough to draw its streets.
+    if(map.getZoom()<15 || map.latLngToContainerPoint(ll).distanceTo(map.getSize().divideBy(2))>24)
+      map.setView(ll, Math.max(map.getZoom(),15), {animate:true});
     legWord = carrierWord(s.transport, watcherRegion());
     document.getElementById('leadWords').textContent = leadWords(legWord);
     document.getElementById('destName').textContent = s.dest || 'their destination';

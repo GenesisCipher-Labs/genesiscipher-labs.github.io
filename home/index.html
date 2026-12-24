@@ -6,7 +6,7 @@
   <meta name="apple-itunes-app" content="app-id=6775227516">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RGx94xcl0nKwu9OvqJamLW7PBKJxo/LknSjhGWT20AQ='; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.genesiscipherlabs.io; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kQdj6MFrRUjchGpRxtibjNV1Jd7y3tdp6/OOctIiCwU='; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.genesiscipherlabs.io; form-action 'none'; base-uri 'none'">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#005482">
   <title>Everyone home? · HomeSafe</title>
@@ -125,6 +125,7 @@
       <p class="small" id="lead">Friends tick themselves home. No app, no sign-up.</p>
     </section>
 
+    <p class="small" id="readError" role="alert" hidden></p>
     <section class="card" id="board" hidden aria-live="polite">
       <div class="head">
         <div class="ring" aria-hidden="true">
@@ -203,9 +204,9 @@
       if (folded.indexOf("://") >= 0 || folded.indexOf("www.") >= 0 || /[\p{L}\p{N}]\.\p{L}{2,}/u.test(folded)) { return null; }
       return text;
     },
-    count: function (members) {
+    count: function (members, total) {
       var home = members.filter(function (m) { return m.status === "home"; }).length;
-      return { home: home, total: members.length, all: members.length >= 2 && home === members.length };
+      return { home: home, total: members.length, all: (total === undefined || total === members.length) && members.length >= 2 && home === members.length };
     },
     error: function (status, code) {
       if (status === 404) { return "ended"; }
@@ -223,9 +224,15 @@
   window.EveryoneHomePage = EH;
   if (typeof document === "undefined" || !document.getElementById) { return; }
 
+  // Fragment-only navigation reuses this document. Start the new night with fresh state.
+  window.addEventListener("hashchange", function () { window.location.reload(); });
   var joinToken = EH.token(window.location.hash);
   var $ = function (id) { return document.getElementById(id); };
   var storeKey = null, me = null, board = null, pollTimer = null, opened = null;
+
+  var ended = false, saving = false, reading = false, revision = 0, expiryTimer;
+  var lastRender;
+  var clock = new Intl.DateTimeFormat([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
   function load() { try { return JSON.parse(localStorage.getItem(storeKey)) || {}; } catch (e) { return {}; } }
   function save(value) { try { localStorage.setItem(storeKey, JSON.stringify(value)); } catch (e) { /* private mode */ } }
@@ -235,14 +242,16 @@
     var headers = { "Accept": "application/json" };
     headers[header] = value;
     if (body) { headers["Content-Type"] = "application/json"; }
-    return fetch(API + path, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined,
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 15000);
+    return fetch(API + path, { signal: controller.signal, method: method, headers: headers, body: body ? JSON.stringify(body) : undefined,
       cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error" })
       .then(function (response) {
         return response.json().catch(function () { return {}; }).then(function (json) {
           if (!response.ok) { var e = new Error(EH.error(response.status, json.code)); e.ended = response.status === 404; throw e; }
           return json;
         });
-      });
+      }).finally(function () { clearTimeout(timeout); });
   }
 
   function toast(text) {
@@ -251,7 +260,12 @@
   }
 
   function showEnded() {
-    clearInterval(pollTimer); forget();
+    ended = true;
+    clearTimeout(expiryTimer);
+    clearInterval(pollTimer);
+    document.removeEventListener("visibilitychange", refresh);
+    $("toast").hidden = $("readError").hidden = true;
+    forget();
     ["intro", "board", "join", "mine"].forEach(function (id) { $(id).hidden = true; });
     $("ended").hidden = false;
   }
@@ -268,13 +282,30 @@
     return span;
   }
 
-  function time(iso) { return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }); }
+  function time(iso) { return clock.format(new Date(iso)); }
+
+  function expired() {
+    if (!ended && board && Date.parse(board.expiresAt) <= Date.now()) { showEnded(); }
+    return ended;
+  }
 
   function render(next) {
+    if (expired()) { return; }
+    if (!Array.isArray(next.members) || !Number.isFinite(Date.parse(next.expiresAt)) ||
+        next.members.some(function (m) { return !Number.isFinite(Date.parse(m.statusAt)); })) {
+      throw new Error(EH.error(0));
+    }
     var previous = board; board = next;
     var hidden = load().hidden || [];
+    if (expired()) { return; }
+    // Keep keyboard focus and the live region intact on a quiet poll.
+    var signature = JSON.stringify([next, hidden, opened, me && me.memberId]);
+    if (signature === lastRender) { return; }
+    lastRender = signature;
+    clearTimeout(expiryTimer);
+    expiryTimer = setTimeout(expired, Math.max(0, Date.parse(next.expiresAt) - Date.now()));
     var members = next.members.filter(function (m) { return hidden.indexOf(m.memberId) < 0; });
-    var c = EH.count(members);
+    var c = EH.count(members, next.members.length);
     $("board").hidden = false;
     $("intro").hidden = !!me;
     $("title").textContent = next.title;
@@ -282,7 +313,7 @@
     $("homeCount").textContent = c.home;
     $("ofCount").textContent = "of " + c.total;
     $("ringFill").setAttribute("stroke-dashoffset", String(226.2 * (1 - (c.total ? c.home / c.total : 0))));
-    $("countLine").textContent = c.all ? "Everyone's home" : c.home + " of " + c.total + " home";
+    $("countLine").textContent = c.all ? "Everyone's home" : c.home + " of " + c.total + (c.total < next.members.length ? " shown are home" : " home");
     $("countLine").className = c.all ? "small allhome" : "small";
     $("expires").textContent = "Link ends " + time(next.expiresAt);
     var list = $("members"); list.textContent = "";
@@ -329,34 +360,75 @@
   }
 
   function refresh() {
-    if (document.visibilityState === "hidden") { return; }
-    call("GET", "/v1/nights/board", "X-HomeSafe-Join-Token", joinToken).then(render, function (e) { if (e.ended) { showEnded(); } });
+    if (expired() || saving || reading || document.visibilityState === "hidden") { return; }
+    var current = revision;
+    reading = true;
+    call("GET", "/v1/nights/board", "X-HomeSafe-Join-Token", joinToken).then(function (next) {
+      if (current !== revision || expired()) { return; }
+      $("readError").hidden = true;
+      render(next);
+    }).catch(function (e) {
+      if (current !== revision || expired()) { return; }
+      if (e.ended) { showEnded(); return; }
+      $("readError").textContent = board ? "Can't refresh. Showing the last update." : EH.error(0);
+      $("readError").hidden = false;
+    }).finally(function () { if (current === revision) { reading = false; } });
+  }
+
+  function setSaving(value) {
+    saving = value;
+    if (value) { revision++; reading = false; }
+    Array.prototype.forEach.call(document.querySelectorAll("#join button, #mine button, #name"), function (control) {
+      control.disabled = value;
+    });
+    $("joinButton").disabled = value || !EH.cleaned($("name").value);
   }
 
   function showMine() { $("join").hidden = true; $("mine").hidden = false; $("intro").hidden = true; }
 
   function join() {
+    if (expired() || saving || me) { return; }
     var name = EH.cleaned($("name").value);
     if (!name) { $("joinError").textContent = "Use plain text or emoji, no links."; return; }
-    $("joinButton").disabled = true; $("joinError").textContent = "";
+    setSaving(true); $("joinError").textContent = "";
     call("POST", "/v1/nights/members", "X-HomeSafe-Join-Token", joinToken, { displayName: name }).then(function (json) {
+      if (expired()) { return; }
+      setSaving(false);
+      if (!json.member || !json.member.memberId || !json.memberSecret) {
+        $("joinError").textContent = EH.error(0); return;
+      }
       me = { secret: json.memberSecret, memberId: json.member.memberId, hidden: load().hidden || [] };
       save(me); showMine(); refresh();
-    }, function (e) { if (e.ended) { showEnded(); } else { $("joinError").textContent = e.message; $("joinButton").disabled = false; } });
+    }, function (e) { if (e.ended) { showEnded(); } else { $("joinError").textContent = e.message; setSaving(false); } });
   }
 
   function setStatus(status) {
+    if (expired() || saving || !me) { return; }
+    setSaving(true);
     $("mineError").textContent = "";
     call("PATCH", "/v1/nights/members/me", "X-HomeSafe-Member-Secret", me.secret, { status: status }).then(function (json) {
-      if (board) { render({ title: board.title, createdAt: board.createdAt, expiresAt: board.expiresAt, maxMembers: board.maxMembers,
-        members: board.members.map(function (m) { return m.memberId === json.member.memberId ? json.member : m; }) }); }
+      if (expired()) { return; }
+      setSaving(false);
+      if (!json.member || json.member.memberId !== me.memberId || json.member.status !== status) {
+        $("mineError").textContent = EH.error(0); refresh(); return;
+      }
+      // The post-join read may still be in flight when the first status is sent.
+      if (!board || !board.members.some(function (m) { return m.memberId === me.memberId; })) {
+        refresh();
+      } else {
+        render(Object.assign({}, board, {
+          members: board.members.map(function (m) { return m.memberId === me.memberId ? json.member : m; })
+        }));
+      }
       if (status === "home") { toast("Ticked ✓"); }
-    }, function (e) { if (e.ended) { showEnded(); } else { $("mineError").textContent = e.message; } });
+    }, function (e) { if (e.ended) { showEnded(); } else { setSaving(false); $("mineError").textContent = e.message; } });
   }
 
   function leave() {
+    if (expired() || saving || !me) { return; }
+    setSaving(true);
     call("DELETE", "/v1/nights/members/me", "X-HomeSafe-Member-Secret", me.secret).then(showEnded, function (e) {
-      if (e.ended) { showEnded(); } else { $("mineError").textContent = e.message; }
+      if (e.ended) { showEnded(); } else { setSaving(false); $("mineError").textContent = e.message; }
     });
   }
 

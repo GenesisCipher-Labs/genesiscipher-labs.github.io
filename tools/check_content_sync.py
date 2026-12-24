@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the website's current content across all six sibling repositories.
+"""Check the website's current content against the sibling repositories in the content manifest.
 
 --sync copies only explicitly owned mirrors, never app code or historical archives. A repository
 mirror (`repositoryMirrors`) is a whole checkout kept identical to its source: every tracked file
@@ -7,6 +7,7 @@ byte-for-byte, and no tracked file the source lacks.
 """
 import argparse
 import ast
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -54,6 +55,12 @@ def main():
     args = parser.parse_args()
     manifest = json.loads((SITE / 'content-sync.json').read_text())
     failures = []
+    # The native and web films have different encodings. Never overwrite the
+    # smaller web export with the native file when refreshing mirrors.
+    for name, digest in manifest['walkthroughEncodings'].items():
+        path = ROOT / name
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            failures.append(f'Review both City Guide encodings and refresh walkthroughEncodings: {name}')
     count = 0
     for entry in manifest['mirrors']:
         source = ROOT / entry['source']
@@ -75,7 +82,9 @@ def main():
     # Pin factual exceptions that previously disagreed with the public copy.
     ha = ROOT / 'genesiscipherlabs-HomeSafe-Android'
     gate = ha / 'app/src/main/java/com/genesiscipher/homesafe/model/GuardianLinkSession.kt'
-    if 'const val IS_GUARDIAN_LINK_ENABLED = false' not in gate.read_text():
+    if not gate.is_file():
+        failures.append(f'Missing Android Guardian gate: {gate}')
+    elif 'const val IS_GUARDIAN_LINK_ENABLED = false' not in gate.read_text():
         failures.append('Android Guardian gate changed: review public privacy and tracking behavior together')
     for file in ['homesafe-android-privacy.md', 'homesafe-android-terms.md']:
         if 'Guardian Live-Link is disabled' not in (SITE / file).read_text():
@@ -100,8 +109,8 @@ def main():
     if failures:
         print('\n'.join('FAIL: ' + item for item in failures), file=sys.stderr)
         return 1
-    print(f'PASS: {count} content mirrors and {len(repositories)} repository mirror(s) across all six repositories; '
-          'availability and platform disclosures agree')
+    print(f'PASS: {count} content mirrors and {len(repositories)} repository mirror(s) checked. '
+          'Availability and platform disclosures agree')
     return 0
 
 

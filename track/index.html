@@ -68,6 +68,21 @@
   .overlay{position:fixed;inset:0;z-index:700;display:none;align-items:center;justify-content:center;
     background:rgba(8,11,20,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   .overlay.show{display:flex;animation:fade .4s ease}
+  /* Quiet: a note under the top bar, with the last place and its time still on the map */
+  .overlay.quiet{inset:calc(env(safe-area-inset-top) + 88px) 12px auto;background:none;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .overlay.quiet .endcard{width:100%;max-width:460px;padding:14px 18px;text-align:left;background:var(--card);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    border:1px solid var(--stroke);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+  .overlay.quiet .endtitle{font-size:16px;margin-bottom:4px}
+  .overlay.quiet .endsub{font-size:13px}
+  .overlay.quiet .endmark,.card.quiet .row,.card.quiet .due,.card.quiet .cardcta,#map.quiet .puck-ring{display:none}
+  #map.quiet .puck{background:var(--muted);box-shadow:0 0 0 6px rgba(154,163,189,.28),0 2px 8px rgba(0,0,0,.5)}
+  /* On a phone held sideways the note and the card keep to the left, clear of the place in the middle */
+  @media (orientation:landscape) and (max-height:500px){
+    .card,.overlay.quiet{left:calc(env(safe-area-inset-left) + 12px);right:calc(50% + 28px)}
+    .overlay.quiet{top:calc(env(safe-area-inset-top) + 74px)}
+  }
   @keyframes fade{from{opacity:0}to{opacity:1}}
   .endcard{text-align:center;padding:34px 30px;max-width:340px}
   .endmark{width:88px;height:88px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;
@@ -99,7 +114,7 @@
   <div class="topbar">
     <svg width="22" height="22" viewBox="86 120 852 852" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="102" stroke-linecap="round" stroke-linejoin="round" d="M140 924C226 880 320 850 432 850H690C786 850 838 798 838 702V548C838 476 816 434 764 388L600 244C544 195 480 195 424 244L260 388C208 434 186 476 186 548V584C186 664 234 708 306 708H392C470 708 512 664 512 592V556"/><circle cx="512" cy="556" r="106" fill="#ffcb3d"/></svg>
     <h1 class="brand">HomeSafe</h1>
-    <span class="live" id="liveBadge"><span class="dot"></span>Live</span>
+    <span class="live" id="liveBadge" style="display:none"><span class="dot"></span>Live</span>
   </div>
   <div class="demoflag" id="demoFlag">Demo</div>
 
@@ -115,7 +130,7 @@
     <div class="due" id="dueLine" style="display:none"></div>
     <div class="foot">
       <span id="modeLine">Following live</span>
-      <span class="ago" id="ago">updated just now</span>
+      <span class="ago" id="ago">Waiting for an update</span>
     </div>
     <a class="cardcta" href="https://genesiscipher-labs.github.io/get/" target="_blank" rel="noopener">Get HomeSafe — plan your own safe trips <span class="arrow">↗</span></a>
   </div>
@@ -171,7 +186,7 @@
 
   const puckIcon = L.divIcon({className:'', html:'<div class="puck-wrap"><div class="puck-ring"></div><div class="puck"></div></div>', iconSize:[18,18], iconAnchor:[9,9]});
   const destIcon = L.divIcon({className:'', html:'<div class="dest-pin"></div>', iconSize:[14,14], iconAnchor:[7,14]});
-  let puck=null, destMarker=null, trail=null, lastUpdateMs=Date.now();
+  let puck=null, destMarker=null, trail=null, lastUpdateMs=null, sharingEndsMs=0;
 
   // ── Distance unit: the WATCHER's, not the trip's ──
   // The watcher is usually not the traveler: a US parent following a walk in London still thinks
@@ -265,7 +280,12 @@
     if(!puck){ puck=L.marker(ll,{icon:puckIcon,zIndexOffset:1000}).addTo(map); }
     else puck.setLatLng(ll);
     if(s.destLat!=null && s.destLng!=null){
-      if(!destMarker) destMarker=L.marker([s.destLat,s.destLng],{icon:destIcon}).addTo(map);
+      const destination=[s.destLat,s.destLng];
+      if(!destMarker) destMarker=L.marker(destination,{icon:destIcon}).addTo(map);
+      else destMarker.setLatLng(destination);
+    }else if(destMarker){
+      destMarker.remove();
+      destMarker=null;
     }
     // Re-centre only once they have moved on the screen: a map that is moved on every update never
     // rests long enough to draw its streets.
@@ -319,6 +339,21 @@
   // two earlier NOT_FOUND responses; the watcher must see the live trip again.
   var latchedState = null;
 
+  // Her phone went quiet, or this page lost its own signal. That is when her people need the last place she was, so
+  // the map keeps it, greyed and with its time. A dead phone can't take its record down, so the place goes when
+  // sharing ends (`sharingEndsMs`). A newer last place can come in while the page is quiet, so its time is written
+  // on every call.
+  var quiet = false;
+  function setQuiet(on){
+    if(!on && !quiet) return;
+    quiet = on;
+    ['overlay','card','map'].forEach(function(id){
+      document.getElementById(id).classList[on ? 'add' : 'remove']('quiet');
+    });
+    document.getElementById('modeLine').textContent =
+      on ? 'Last seen here at ' + clockAfter(lastUpdateMs, 0, Date.now()) : 'Following live';
+  }
+
   // 🔴 A CONFIRMED ARRIVAL IS TERMINAL AND MUST NEVER BE DOWNGRADED. She arrives at 23:10 and her
   // father's tab shows "Made it safe". He leaves it open; at 23:40 the app's cold-launch janitor
   // purges the record, `!rec` fires, and his tab flipped to "Trip ended — if you're worried, give
@@ -356,6 +391,7 @@
     var isArrival = (state === 'arrived');
     document.getElementById('getApp').style.display = isArrival ? 'inline-flex' : 'none';
     document.getElementById('endCta').style.display = isArrival ? 'block' : 'none';
+    setQuiet((state === 'silent' || state === 'unreachable') && puck !== null && Date.now() < sharingEndsMs);
     document.getElementById('overlay').classList.add('show');
   }
 
@@ -372,12 +408,14 @@
   function clearEnded(){
     if(latchedState === 'arrived' || latchedState === null) return;
     latchedState = null;
+    setQuiet(false);
     document.getElementById('overlay').classList.remove('show');
     document.getElementById('liveBadge').style.display='';
   }
 
   // "updated Ns ago" ticker.
   setInterval(()=>{
+    if(lastUpdateMs===null || latchedState==='arrived' || document.hidden) return;
     const sec=Math.round((Date.now()-lastUpdateMs)/1000);
     const el=document.getElementById('ago');
     el.textContent = sec<5?'updated just now':sec<60?('updated '+sec+'s ago'):('updated '+Math.round(sec/60)+'m ago');
@@ -429,10 +467,22 @@
       // Absence before a successful live read does not prove a trip has ended.
       if(missingRecords>=2) showEnded(hasSeenLiveRecord?'closed':'unreachable');
     }
+    // CloudKit can finish two reads out of order. Only an explicit arrival can
+    // supersede a newer response. Stop asking once that terminal record is seen.
+    let requested=0, completed=0;
     async function tick(){
+      if(latchedState==='arrived') return;
+      const sequence=++requested;
       try{
         const resp = await db.fetchRecords(token);
+        if(latchedState==='arrived') return;
         const rec = resp && resp.records && resp.records[0];
+        if(sequence<completed){
+          if(rec && !resp.hasErrors && !rec.deleted && rec.fields && rec.fields.endReason &&
+             rec.fields.endReason.value==='arrived') showEnded('arrived');
+          return;
+        }
+        completed=sequence;
         // A RecordsResponse may RESOLVE despite a failed individual fetch. Only CloudKit's
         // explicit NOT_FOUND (or a deleted record marker) is evidence of absence. An empty
         // records array with no error is ambiguous and must not become "Trip ended".
@@ -457,7 +507,22 @@
         // allowed to say "They arrived".
         if(val('endReason') === 'arrived') return showEnded('arrived');
 
-        const modified = rec.modified && rec.modified.timestamp ? rec.modified.timestamp : Date.now();
+        const modified = rec.modified && rec.modified.timestamp;
+        if(!Number.isFinite(modified) || modified<=0){ noteReadFailure(); return; }
+        const trip = {
+          lat:val('latitude'), lng:val('longitude'), course:val('course'),
+          etaMin:val('etaMinutes'), distKm:val('distanceKm'), score:val('score'),
+          dest:val('destinationLabel'),
+          destLat:val('destinationLatitude'), destLng:val('destinationLongitude'),
+          transport:val('transportSymbol'),
+          at:modified
+        };
+        // A trip is shared for six hours at most. A journey between cities keeps its link longer, so its last place
+        // stays until they were due.
+        const since = rec.created && rec.created.timestamp, sixHours = since + 21600000;
+        const isLong = carrierWord(trip.transport, watcherRegion()) !== null || modified > sixHours;
+        sharingEndsMs = isLong ? Math.min(since + 86400000, Math.max(sixHours, modified + (trip.etaMin || 0)*60000))
+                               : sixHours;
         // Updates stopped. Dead battery, no signal — or something wrong. We do not know, so we
         // say we do not know. (This branch used to claim 'Made it safe', which is the single most
         // dangerous thing this page could tell a guardian: it fires precisely when the trip stops
@@ -466,25 +531,23 @@
           missingRecords=0;
           failedReads=0;
           hasSeenLiveRecord=true;
+          // Once per place, so a watcher who moves the map keeps it where they put it.
+          if(modified!==lastUpdateMs && trip.lat!=null && trip.lng!=null) render(trip);
           // A page opened during a quiet stretch has rendered nothing: read the leg and the last update here.
           legWord = carrierWord(val('transportSymbol'), watcherRegion());
           lastUpdateMs = modified;
           return showEnded('silent');
         }
         // A fresh, well-formed read contradicts a 'silent'/'unreachable' overlay — lift it.
-        render({
-          lat:val('latitude'), lng:val('longitude'), course:val('course'),
-          etaMin:val('etaMinutes'), distKm:val('distanceKm'), score:val('score'),
-          dest:val('destinationLabel'),
-          destLat:val('destinationLatitude'), destLng:val('destinationLongitude'),
-          transport:val('transportSymbol'),
-          at:modified
-        });
+        render(trip);
         missingRecords=0;
         failedReads=0;
         hasSeenLiveRecord=true;
         clearEnded();
-      }catch(e){ noteReadFailure(); }
+        document.getElementById('liveBadge').style.display='';
+      }catch(e){
+        if(sequence>=completed && latchedState!=='arrived'){ completed=sequence; noteReadFailure(); }
+      }
     }
     document.getElementById('modeLine').textContent='Following live';
     tick(); setInterval(tick, CONFIG.pollMs);
@@ -527,6 +590,8 @@
   }
 
   // ── Route by the URL fragment (token never leaves the browser). ──
+  // A second link opened in this tab must replace even a running sample trip.
+  if(typeof window!=='undefined') window.addEventListener('hashchange',()=>location.reload());
   const hash=(location.hash||'').replace(/^#/,'').trim();
   if(!hash || hash.toLowerCase()==='demo') runDemo();
   else runLive(hash);

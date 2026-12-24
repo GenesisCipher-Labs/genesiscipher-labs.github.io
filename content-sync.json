@@ -45,10 +45,6 @@
       "target": "genesiscipher-labs.github.io/get/android-airport-brief-poster.jpg"
     },
     {
-      "source": "genesiscipherlabs-HomeSafe-iOS/HomeSafe/Resources/CityGuidePlayback.mp4",
-      "target": "genesiscipherlabs-HomeSafe-iOS/dist/get/city-guide.mp4"
-    },
-    {
       "source": "genesiscipherlabs-HomeSafe-iOS/dist/get/city-guide.mp4",
       "target": "genesiscipher-labs.github.io/get/city-guide.mp4"
     },
@@ -69,8 +65,8 @@
       "target": "genesiscipher-labs.github.io/get/city-guide-poster.jpg"
     },
     {
-      "source": "genesiscipherlabs-HomeSafe-iOS/dist/get/city-guide-share.jpg",
-      "target": "genesiscipher-labs.github.io/get/city-guide-share.jpg"
+      "source": "genesiscipherlabs-HomeSafe-iOS/dist/get/share.jpg",
+      "target": "genesiscipher-labs.github.io/get/share.jpg"
     },
     {
       "source": "genesiscipherlabs-Pact-iOS/Pact/Resources/InvoicePlayback.mp4",
@@ -127,7 +123,27 @@
     {
       "source": "genesiscipher-labs.github.io/pact-terms.md",
       "target": "genesiscipherlabs-Pact-Android/dist/terms.md"
+    },
+    {
+      "source": "genesiscipherlabs-HomeSafe-iOS/dist/go/index.html",
+      "target": "genesiscipher-labs.github.io/go/index.html"
+    },
+    {
+      "source": "genesiscipherlabs-HomeSafe-iOS/dist/home/index.html",
+      "target": "genesiscipher-labs.github.io/home/index.html"
+    },
+    {
+      "source": "genesiscipherlabs-HomeSafe-iOS/dist/home/og.png",
+      "target": "genesiscipher-labs.github.io/home/og.png"
+    },
+    {
+      "source": "genesiscipherlabs-HomeSafe-iOS/dist/track/index.html",
+      "target": "genesiscipher-labs.github.io/track/index.html"
     }
   ],
-  "repositoryMirrors": []
+  "repositoryMirrors": [],
+  "walkthroughEncodings": {
+    "genesiscipherlabs-HomeSafe-iOS/HomeSafe/Resources/CityGuidePlayback.mp4": "915a4177152e2432332275cbce4f05a32de96d2e67b519e5f4a130011d9354e1",
+    "genesiscipherlabs-HomeSafe-iOS/dist/get/city-guide.mp4": "1641a025b4074fc6ce01ce337048c73cc8f114b6f2992e25b2892fc212283d86"
+  }
 }

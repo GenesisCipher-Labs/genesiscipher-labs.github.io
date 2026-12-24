@@ -13,7 +13,10 @@ import urllib.request
 ORIGIN = 'https://genesiscipher-labs.github.io'
 ROUTES = ['/', '/get/', '/cities/', '/track/', '/privacy/', '/terms/', '/privacy/android/',
           '/terms/android/', '/pact/', '/pact/support/', '/pact/privacy/',
-          '/pact/android/privacy/', '/pact/terms/', '/404.html']
+          '/pact/android/privacy/', '/pact/terms/', '/pact/ugc-invoice-template/',
+          '/go/', '/ghost/', '/home/', '/404.html']
+# Fragment-driven pages have separate headings for their alternate states.
+STATE_HEADINGS = {'/go/': 2, '/ghost/': 2, '/home/': 3}
 STORE_LINKS = {
     '/get/': ('https://apps.apple.com/app/id6775227516',
               'https://play.google.com/store/apps/details?id=com.genesiscipher.homesafe'),
@@ -142,9 +145,9 @@ def main():
         for store_url in STORE_LINKS.get(route, ()):
             if store_url not in page.links:
                 failures.append(f'{route}: missing download link to {store_url}')
-        if page.h1s != 1 or not page.title:
-            failures.append(f'{route}: expected one h1 and a title')
-        if route != '/track/' and not page.description:
+        if page.h1s != STATE_HEADINGS.get(route, 1) or not page.title:
+            failures.append(f'{route}: unexpected heading count or missing title')
+        if route not in STATE_HEADINGS and route != '/track/' and not page.description:
             failures.append(f'{route}: missing description')
         if '{{' in text or '{%' in text:
             failures.append(f'{route}: unrendered Liquid')
@@ -177,7 +180,11 @@ def main():
         def fetch(route):
             request = urllib.request.Request(ORIGIN + route, headers={'Cache-Control': 'no-cache'})
             with urllib.request.urlopen(request, timeout=30) as response:
-                actual = Page(response.read().decode())
+                live_text = response.read().decode()
+            # These pages ship inline behavior. Matching words alone can hide an old script.
+            if route in STATE_HEADINGS or route == '/track/':
+                return route, live_text == output_path(build, route).read_text()
+            actual = Page(live_text)
             expected = pages[route]
             matches = actual.words == expected.words and actual.links == expected.links
             if route in STORE_LINKS:

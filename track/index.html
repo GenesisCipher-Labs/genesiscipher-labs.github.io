@@ -7,6 +7,18 @@
 <meta name="robots" content="noindex,nofollow" />
 <meta name="referrer" content="no-referrer" />
 <title>HomeSafe — live until they arrive</title>
+<!-- What a chat shows under the link: the same words and picture for every trip, so nothing here may name a person, a
+     place or a token. No og:url and no canonical link, on purpose. Either would give this page's address without its
+     # part, and that part is the link: anyone sent on to it could follow nothing. -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="HomeSafe" />
+<meta property="og:title" content="Follow my trip live" />
+<meta property="og:description" content="See the map and the time left. No app needed." />
+<meta property="og:image" content="https://genesiscipher-labs.github.io/get/share.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="HomeSafe on iPhone with a route home on the map: Choose your way home." />
+<meta name="twitter:card" content="summary_large_image" />
 <!-- Leaflet (map), with OpenStreetMap data drawn by MapLibre from OpenFreeMap: no account, key or cookie. -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
@@ -20,21 +32,33 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif}
-  #map{position:fixed;inset:0;background:var(--bg)}
-  .leaflet-container{background:#45516e;font-family:inherit} /* the map's own ground, so it does not flash */
+  #map{position:fixed;top:0;right:0;bottom:0;left:0}
+  .leaflet-container{background:#45516e;font-family:inherit; /* the map's own ground, so it does not flash */
+    transition:opacity .8s ease}
   /* The map credit (a licence term: shown in full, never covered) sits below the top bar, on the demo
      flag's line but at the other edge, so neither the bar's LIVE chip nor the flag can cover it. */
   .leaflet-top{top:calc(env(safe-area-inset-top) + 52px)}
   .leaflet-container .leaflet-control-attribution{margin:0 0 0 8px;padding:2px 7px;border-radius:7px;font-size:10px;
     background:rgba(11,14,23,.72);color:#c3cbe0;max-width:calc(100vw - 104px)}
-  /* Top brand bar */
-  .topbar{position:fixed;top:0;left:0;right:0;z-index:600;display:flex;align-items:center;gap:9px;
+  /* Until the first real place there is no map and there are no numbers: a ring where their dot will be, and one line
+     that says what the page is doing. The map is hidden without `display`, because Leaflet measures its box. */
+  .connecting #map{opacity:0;visibility:hidden}
+  .connecting .dest,.connecting .row,.connecting .nomap,.connecting .ago,.connecting .cardcta{display:none}
+  .connecting .foot{margin:0;justify-content:center;font-size:15px;color:var(--ink)}
+  .beacon{position:fixed;top:50%;left:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;
+    box-shadow:inset 0 0 0 2px rgba(51,204,255,.6),0 0 90px 40px rgba(51,204,255,.12);
+    pointer-events:none;opacity:0;transition:opacity .8s ease}
+  .beacon .puck-ring{display:none}
+  .connecting .beacon{opacity:1}
+  .connecting .beacon .puck-ring{display:block}
+  /* Top brand bar. Parts in a row are set apart by margins: Safari before 14.1 does not know `gap` in a flex row. */
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:710;display:flex;align-items:center;
     padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;
     background:linear-gradient(180deg,rgba(11,14,23,.92),rgba(11,14,23,0))}
-  .brand{margin:0;font-weight:800;letter-spacing:.2px;font-size:15px}
-  .live{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-weight:800;font-size:12px;
+  .brand{margin:0 9px;font-weight:800;letter-spacing:.2px;font-size:15px}
+  .live{display:inline-flex;align-items:center;margin-left:auto;font-weight:800;font-size:12px;
     letter-spacing:.6px;color:var(--sky);text-transform:uppercase}
-  .live .dot{width:8px;height:8px;border-radius:50%;background:var(--sky);box-shadow:0 0 0 0 rgba(51,204,255,.7);
+  .live .dot{width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--sky);box-shadow:0 0 0 0 rgba(51,204,255,.7);
     animation:pulse 1.8s infinite}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(51,204,255,.6)}70%{box-shadow:0 0 0 9px rgba(51,204,255,0)}100%{box-shadow:0 0 0 0 rgba(51,204,255,0)}}
   /* Bottom status card, standing clear of the footer's two lines */
@@ -42,34 +66,41 @@
     background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
     border:1px solid var(--stroke);border-radius:22px;padding:16px 18px;
     box-shadow:0 18px 50px rgba(0,0,0,.45);transition:transform .35s ease,opacity .35s ease}
+  .dest,.row,.cardcta{animation:rise .5s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .dest{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:3px}
   .dest b{color:var(--ink)}
-  .row{display:flex;align-items:baseline;gap:14px;margin-top:6px}
-  .eta{font-size:30px;font-weight:850;letter-spacing:-.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  /* The rating keeps a line of its own: beside the time it would jump down whenever the minutes grew wider */
+  .row{display:grid;grid-template-columns:auto 1fr;align-items:baseline;margin-top:6px}
+  .eta{margin-right:14px;font-size:30px;font-weight:850;letter-spacing:-.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .eta small{font-size:14px;font-weight:700;color:var(--muted);margin-left:3px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .km{font-size:15px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
   .due{margin-top:4px;font-size:14px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
-  .score{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:13px;
+  .score{grid-column:1/-1;justify-self:start;margin-top:8px;display:inline-flex;align-items:center;font-weight:800;font-size:13px;
     padding:7px 12px;border-radius:999px;background:rgba(51,204,255,.16);border:1px solid rgba(51,204,255,.32)}
+  .score span{margin-left:7px}
   .score .num{font-size:16px;font-variant-numeric:tabular-nums}
-  .foot{margin-top:12px;display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);font-weight:600}
-  .ago{margin-left:auto;font-variant-numeric:tabular-nums}
+  .nomap{margin-top:8px;font-size:13px;font-weight:600;color:var(--muted)}
+  .foot{margin-top:12px;display:flex;align-items:center;font-size:11.5px;color:var(--muted);font-weight:600}
+  .ago{margin-left:auto;padding-left:8px;font-variant-numeric:tabular-nums}
   /* Puck */
   .puck-wrap{position:relative}
   .puck{width:18px;height:18px;border-radius:50%;background:var(--sky);border:3px solid #fff;
     box-shadow:0 0 0 6px rgba(51,204,255,.28),0 2px 8px rgba(0,0,0,.5)}
-  .puck-ring{position:absolute;inset:-12px;border-radius:50%;border:2px solid rgba(51,204,255,.45);
+  .puck-ring{position:absolute;top:-12px;right:-12px;bottom:-12px;left:-12px;border-radius:50%;border:2px solid rgba(51,204,255,.45);
     animation:ring 2.4s infinite ease-out}
   @keyframes ring{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.5);opacity:0}}
   .dest-pin{width:14px;height:14px;border-radius:50% 50% 50% 0;background:var(--gold);transform:rotate(-45deg);
     border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}
   /* End overlay */
-  .overlay{position:fixed;inset:0;z-index:700;display:none;align-items:center;justify-content:center;
+  .overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:700;display:none;overflow:auto;
     background:rgba(8,11,20,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   .overlay.show{display:flex;animation:fade .4s ease}
+  /* Under a full cover the map and the card go too: their last place, and a card that still says they are on the way */
+  .overlay.show:not(.quiet) ~ *{visibility:hidden;transition:visibility 0s .4s}
   /* Quiet: a note under the top bar, with the last place and its time still on the map */
-  .overlay.quiet{inset:calc(env(safe-area-inset-top) + 88px) 12px auto;background:none;
+  .overlay.quiet{top:calc(env(safe-area-inset-top) + 88px);right:12px;bottom:auto;left:12px;overflow:visible;background:none;
     backdrop-filter:none;-webkit-backdrop-filter:none}
   .overlay.quiet .endcard{width:100%;max-width:460px;padding:14px 18px;text-align:left;background:var(--card);
     backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
@@ -84,33 +115,38 @@
     .overlay.quiet{top:calc(env(safe-area-inset-top) + 74px)}
   }
   @keyframes fade{from{opacity:0}to{opacity:1}}
-  .endcard{text-align:center;padding:34px 30px;max-width:340px}
+  .endcard{margin:auto;text-align:center;padding:34px 30px;max-width:340px}
   .endmark{width:88px;height:88px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;
     font-size:44px;background:rgba(51,204,255,.16);border:1px solid rgba(51,204,255,.4)}
-  .endtitle{font-size:24px;font-weight:850;margin-bottom:8px}
+  .endmark span,.endmark.arrived svg{display:none}
+  .endmark.arrived span{display:inline}
+  .endtitle{font-size:24px;font-weight:850;margin-bottom:8px;text-wrap:balance}
   .endsub{font-size:14.5px;color:var(--muted);line-height:1.45}
   .privacy{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 2px);z-index:590;
     text-align:center;font-size:10.5px;color:#dbe4f5;text-shadow:0 1px 3px rgba(11,14,23,.9);pointer-events:none}
-  .demoflag{position:fixed;top:calc(env(safe-area-inset-top) + 52px);right:14px;z-index:600;
+  .demoflag{position:fixed;top:calc(env(safe-area-inset-top) + 52px);right:14px;z-index:710;
     font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--amber);
     background:rgba(11,14,23,.72);border:1px solid rgba(255,194,75,.34);padding:4px 9px;border-radius:999px;display:none}
   /* Install CTA — a tasteful "get the app" affordance. Persistent + subtle on the live card;
      prominent ONLY on the genuine arrival end-state (never the 'silent'/'closed' worry states —
      a growth prompt on a fear moment is a dark pattern). */
-  .cardcta{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;
-    padding-top:11px;border-top:1px solid var(--stroke);
+  .cardcta{display:flex;align-items:center;justify-content:center;min-height:45px;margin:12px 0 -16px;
+    border-top:1px solid var(--stroke);
     font-size:12px;font-weight:700;color:var(--sky);text-decoration:none}
-  .cardcta .arrow{opacity:.7}
+  .cardcta .arrow{margin-left:6px;opacity:.7}
   .endcta{margin-top:16px;font-size:12.5px;color:var(--muted);line-height:1.45}
-  .getapp{display:inline-flex;align-items:center;gap:8px;margin-top:18px;
+  .getapp{display:inline-flex;align-items:center;margin-top:18px;
     padding:13px 24px;border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;
     color:#03111d;background:linear-gradient(135deg,var(--sky),#99e4ff);
     box-shadow:0 10px 28px rgba(51,204,255,.4)}
-  .getapp .arrow{opacity:.65;font-weight:700}
+  .getapp .arrow{margin-left:8px;opacity:.65;font-weight:700}
+  @media (prefers-reduced-motion:reduce){
+    .live .dot,.puck-ring,.dest,.row,.cardcta,.overlay.show{animation:none}
+    .leaflet-container,.beacon,.card{transition:none}
+  }
 </style>
 </head>
-<body>
-  <div id="map"></div>
+<body class="connecting">
   <div class="topbar">
     <svg width="22" height="22" viewBox="86 120 852 852" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="102" stroke-linecap="round" stroke-linejoin="round" d="M140 924C226 880 320 850 432 850H690C786 850 838 798 838 702V548C838 476 816 434 764 388L600 244C544 195 480 195 424 244L260 388C208 434 186 476 186 548V584C186 664 234 708 306 708H392C470 708 512 664 512 592V556"/><circle cx="512" cy="556" r="106" fill="#ffcb3d"/></svg>
     <h1 class="brand">HomeSafe</h1>
@@ -118,34 +154,38 @@
   </div>
   <div class="demoflag" id="demoFlag">Demo</div>
 
+  <div class="overlay" id="overlay" role="alert">
+    <div class="endcard">
+      <div class="endmark" id="endMark" aria-hidden="true"><svg width="42" height="42" viewBox="0 0 24 24"><path fill="#33ccff" d="M12 1.8 20.4 5v6.4c0 5-3.4 9-8.4 10.8-5-1.8-8.4-5.8-8.4-10.8V5z"/></svg><span>💙</span></div>
+      <div class="endtitle" id="endTitle">They arrived</div>
+      <div class="endsub" id="endSub">The live link has closed — thanks for keeping watch.</div>
+      <div class="endcta" id="endCta" style="display:none">Plan safer trips and keep your people updated, too.</div>
+      <a class="getapp" id="getApp" href="https://genesiscipher-labs.github.io/get/" target="_blank" rel="noopener" style="display:none">Get HomeSafe <span class="arrow" aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+
+  <div id="map"></div>
+  <div class="beacon" aria-hidden="true"><div class="puck-ring"></div></div>
+
   <div class="card" id="card">
     <div class="dest"><span id="leadWords">On the way to</span> <b id="destName">…</b></div>
     <div class="row">
       <div class="eta"><span aria-hidden="true"><span id="etaMin">—</span><small id="etaUnit">min</small></span><span class="sr" id="etaSpoken">Time remaining unavailable</span></div>
       <div class="km"><span id="distLead"></span><span id="distKm">—</span> <span id="distUnit">km</span> <span id="distTail">left</span></div>
       <div class="score" id="scoreChip" style="display:none" title="HomeSafe safety rating — a rating from available signals, not a guarantee">
-        <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#33ccff" d="M12 1.8 20.4 5v6.4c0 5-3.4 9-8.4 10.8-5-1.8-8.4-5.8-8.4-10.8V5z"/></svg><span class="num" id="score"></span>
+        <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#33ccff" d="M12 1.8 20.4 5v6.4c0 5-3.4 9-8.4 10.8-5-1.8-8.4-5.8-8.4-10.8V5z"/></svg><span>Route rating</span> <span class="num" id="score"></span>
       </div>
     </div>
     <div class="due" id="dueLine" style="display:none"></div>
+    <div class="nomap" id="noMap" style="display:none">The map can’t load right now.</div>
     <div class="foot">
-      <span id="modeLine">Following live</span>
-      <span class="ago" id="ago">Waiting for an update</span>
+      <span id="modeLine" role="status">Connecting to their trip…</span>
+      <span class="ago" id="ago"></span>
     </div>
-    <a class="cardcta" href="https://genesiscipher-labs.github.io/get/" target="_blank" rel="noopener">Get HomeSafe — plan your own safe trips <span class="arrow">↗</span></a>
+    <a class="cardcta" href="https://genesiscipher-labs.github.io/get/" target="_blank" rel="noopener">Get HomeSafe for your own way home <span class="arrow" aria-hidden="true">↗</span></a>
   </div>
 
   <div class="privacy">Shared just for this journey — the link closes when they arrive, or sooner if sharing stops.</div>
-
-  <div class="overlay" id="overlay">
-    <div class="endcard">
-      <div class="endmark" id="endMark">💙</div>
-      <div class="endtitle" id="endTitle">They arrived</div>
-      <div class="endsub" id="endSub">The live link has closed — thanks for keeping watch.</div>
-      <div class="endcta" id="endCta" style="display:none">Plan safer trips and keep your people updated, too.</div>
-      <a class="getapp" id="getApp" href="https://genesiscipher-labs.github.io/get/" target="_blank" rel="noopener" style="display:none">Get HomeSafe <span class="arrow">↗</span></a>
-    </div>
-  </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -158,7 +198,7 @@
   <script>
   // ─────────────────────────────────────────────────────────────────────────────
   // FOUNDER CONFIG — fill these two in to go live (see ../docs/GuardianLiveLink.md).
-  // Until then, every link still runs in DEMO mode so you can see the experience.
+  // Until then, every link says it can't be followed. The sample trip is at #demo.
   // ─────────────────────────────────────────────────────────────────────────────
   const CONFIG = {
     containerIdentifier: 'iCloud.com.genesiscipherlabs.HomeSafe',
@@ -178,15 +218,45 @@
   };
 
   // ── Map setup (Leaflet + OSM, dark-tuned) ──
-  const map = L.map('map', { zoomControl:false, attributionControl:false, maxZoom:19 }).setView([28.6139,77.2090], 14);
-  // A browser without WebGL draws no streets; the marker and the card still say where the trip is.
-  try { L.maplibreGL({ style:'https://tiles.openfreemap.org/styles/fiord', attributionControl:{ customAttribution:'' } }).addTo(map); } catch (e) {}
-  L.control.attribution({prefix:false, position:'topleft'})
+  // It has no view yet: the first real place opens it, so the page never shows a city they are not in. When the map
+  // library did not load there is no map, and the card follows the trip without one.
+  const map = typeof L === 'undefined' ? null : L.map('map', { zoomControl:false, attributionControl:false, maxZoom:19 });
+  if(map) L.control.attribution({prefix:false, position:'topleft'})
     .addAttribution('OpenFreeMap © OpenMapTiles Data from OpenStreetMap').addTo(map);
+  else sayNoMap();
 
-  const puckIcon = L.divIcon({className:'', html:'<div class="puck-wrap"><div class="puck-ring"></div><div class="puck"></div></div>', iconSize:[18,18], iconAnchor:[9,9]});
-  const destIcon = L.divIcon({className:'', html:'<div class="dest-pin"></div>', iconSize:[14,14], iconAnchor:[7,14]});
+  const puckIcon = map && L.divIcon({className:'', html:'<div class="puck-wrap"><div class="puck-ring"></div><div class="puck"></div></div>', iconSize:[18,18], iconAnchor:[9,9]});
+  const destIcon = map && L.divIcon({className:'', html:'<div class="dest-pin"></div>', iconSize:[14,14], iconAnchor:[7,14]});
   let puck=null, destMarker=null, trail=null, lastUpdateMs=null, sharingEndsMs=0;
+  // The styles above still what they move for a visitor who asked for less motion. The map glides by script, so the
+  // script has to ask as well.
+  const lessMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function sayNoMap(){ document.getElementById('noMap').style.display=''; }
+  function openMap(ll){
+    map.setView(ll, 15);
+    // A browser without WebGL draws no streets, and neither does one that can't reach the street data. The marker and
+    // the card still say where the trip is, and the card says why the rest is blank.
+    let streets=null;
+    try{
+      streets=L.maplibreGL({ style:'https://tiles.openfreemap.org/styles/fiord', attributionControl:{ customAttribution:'' } });
+      streets.addTo(map);
+      const gl=streets.getMaplibreMap();
+      gl.on('error', ()=>{ if(!gl.getStyle()) sayNoMap(); });
+    }catch(e){
+      // Leaflet signs a layer up for the map's moves before it draws, so every later move would throw as well.
+      if(streets) map.off(streets.getEvents(), streets);
+      sayNoMap();
+    }
+  }
+  // Writes a line only when its words change, so a screen reader hears it once and not at every poll.
+  function say(id, words){
+    const line=document.getElementById(id);
+    if(line.textContent!==words) line.textContent=words;
+  }
+  // The tab says how the trip stands, for someone who has it open behind another one. It never names a person or a
+  // place: a browser keeps titles in its history.
+  function nameTab(words){ document.title = words + ' · HomeSafe'; }
 
   // ── Distance unit: the WATCHER's, not the trip's ──
   // The watcher is usually not the traveler: a US parent following a walk in London still thinks
@@ -275,9 +345,10 @@
       + "If you can’t reach them and you’re worried, give them a call.";
   }
 
-  function render(s){ // s: {lat,lng,course,etaMin,distKm,score,dest,transport}
+  // Where they are and where they are going, on the map.
+  function drawPlaces(s){
     const ll=[s.lat,s.lng];
-    if(!puck){ puck=L.marker(ll,{icon:puckIcon,zIndexOffset:1000}).addTo(map); }
+    if(!puck){ openMap(ll); puck=L.marker(ll,{icon:puckIcon,zIndexOffset:1000}).addTo(map); }
     else puck.setLatLng(ll);
     if(s.destLat!=null && s.destLng!=null){
       const destination=[s.destLat,s.destLng];
@@ -290,7 +361,11 @@
     // Re-centre only once they have moved on the screen: a map that is moved on every update never
     // rests long enough to draw its streets.
     if(map.getZoom()<15 || map.latLngToContainerPoint(ll).distanceTo(map.getSize().divideBy(2))>24)
-      map.setView(ll, Math.max(map.getZoom(),15), {animate:true});
+      map.setView(ll, Math.max(map.getZoom(),15), {animate:!lessMotion});
+  }
+
+  function render(s){ // s: {lat,lng,course,etaMin,distKm,score,dest,transport}
+    if(map) drawPlaces(s);
     legWord = carrierWord(s.transport, watcherRegion());
     document.getElementById('leadWords').textContent = leadWords(legWord);
     document.getElementById('destName').textContent = s.dest || 'their destination';
@@ -318,6 +393,8 @@
     // `modified` timestamp; the demo path passes nothing and keeps browser time, which is correct
     // there because the scripted trip IS being generated now.
     lastUpdateMs = (typeof s.at === 'number' && isFinite(s.at)) ? s.at : Date.now();
+    showAge();
+    document.body.classList.remove('connecting');
   }
 
   // THREE end states, and ONLY the arrival tombstone may claim the green one.
@@ -350,8 +427,14 @@
     ['overlay','card','map'].forEach(function(id){
       document.getElementById(id).classList[on ? 'add' : 'remove']('quiet');
     });
-    document.getElementById('modeLine').textContent =
-      on ? 'Last seen here at ' + clockAfter(lastUpdateMs, 0, Date.now()) : 'Following live';
+    if(on) say('modeLine', 'Last seen here at ' + clockAfter(lastUpdateMs, 0, Date.now()));
+  }
+
+  // Only a fresh record that has been drawn may say this. The sample trip draws too, and it is not live.
+  function showLive(){
+    document.getElementById('liveBadge').style.display='';
+    say('modeLine', 'Following live');
+    nameTab('Following live');
   }
 
   // 🔴 A CONFIRMED ARRIVAL IS TERMINAL AND MUST NEVER BE DOWNGRADED. She arrives at 23:10 and her
@@ -359,32 +442,42 @@
   // purges the record, `!rec` fires, and his tab flipped to "Trip ended — if you're worried, give
   // them a call". A person who had already been told she was safe was handed a prompt to worry,
   // with no new information and no way to tell why.
-  function showEnded(state){   // 'arrived' | 'closed' | 'silent' | 'unreachable'
+  // `noRecord`: iCloud answered, and it holds no such trip.
+  function showEnded(state, noRecord){   // 'arrived' | 'closed' | 'silent' | 'unreachable' | 'incomplete'
     if(latchedState === 'arrived' || (latchedState === 'closed' && state !== 'arrived')) return;
     latchedState = state;
     document.getElementById('liveBadge').style.display='none';
-    var mark, title, sub;
+    var title, sub;
     if(state === 'arrived'){
-      mark = '💙'; title = 'They arrived';
+      title = 'They arrived';
       sub = 'The live link has closed — thanks for keeping watch.';
     } else if(state === 'silent'){
-      mark = '🛡️'; title = 'No updates for a few minutes';
+      title = 'No updates for a few minutes';
       sub = quietLine(legWord, clockAfter(lastUpdateMs, 0, Date.now()));
+    } else if(state === 'incomplete'){
+      title = 'This link is incomplete';
+      sub = 'Its last part is missing, so we can’t find their trip. Open the whole link from their message, or ask them to send it again. If you can’t reach them and you’re worried, give them a call.';
+    } else if(state === 'unreachable' && noRecord){
+      // No fault of this page, and no proof that a trip ended: the link can be opened before the first update lands.
+      title = 'This link isn’t live right now';
+      sub = 'The trip may have ended, or its first update is still on its way. This page keeps checking. If you can’t reach them and you’re worried, give them a call.';
     } else if(state === 'unreachable'){
       // 🔴 THE FOURTH STATE, AND THE ONLY ONE THAT IS ABOUT THIS PAGE RATHER THAN ABOUT THE TRIP.
       // The other three report something we learned from the record. This one reports that we
       // could not open the link at all, which is NOT evidence about the walk either way — so it
-      // must not borrow 'closed' ("Trip ended", which asserts the trip is over) and obviously not
+      // must not borrow 'closed' (which says the trip has ended or sharing has stopped) and obviously not
       // 'arrived'. It exists because the failure path used to render a scripted demo instead.
-      mark = '🛡️'; title = 'Can’t follow this link right now';
+      title = 'Can’t follow this link right now';
       sub = 'We couldn’t open the live view — that’s a problem on this page, not a signal about their trip. Reload in a moment, and if you can’t reach them and you’re worried, give them a call.';
     } else {
-      mark = '🛡️'; title = 'Trip ended';
-      sub = 'The live link has closed. If you can’t reach them and you’re worried, give them a call.';
+      title = 'The live link has closed';
+      sub = 'The trip has ended, or sharing has stopped. If you can’t reach them and you’re worried, give them a call.';
     }
-    document.getElementById('endMark').textContent = mark;
-    document.getElementById('endTitle').textContent = title;
-    document.getElementById('endSub').textContent = sub;
+    // The heart belongs to an arrival. Every other state shows HomeSafe's own shield: the emoji is red on an iPhone.
+    document.getElementById('endMark').className = state === 'arrived' ? 'endmark arrived' : 'endmark';
+    say('endTitle', title);
+    say('endSub', sub);
+    nameTab(title);
     // Growth CTA shows ONLY on a genuine arrival — never on 'silent' (phone died / worried) or
     // 'closed'. This only READS `state`; it adds no showEnded() call, so the legal-mirror
     // staleness/purge guard (which forbids showEnded(true|'arrived') in those branches) is untouched.
@@ -410,16 +503,15 @@
     latchedState = null;
     setQuiet(false);
     document.getElementById('overlay').classList.remove('show');
-    document.getElementById('liveBadge').style.display='';
   }
 
-  // "updated Ns ago" ticker.
-  setInterval(()=>{
+  // "updated Ns ago": with each place, and then every second.
+  function showAge(){
     if(lastUpdateMs===null || latchedState==='arrived' || document.hidden) return;
     const sec=Math.round((Date.now()-lastUpdateMs)/1000);
-    const el=document.getElementById('ago');
-    el.textContent = sec<5?'updated just now':sec<60?('updated '+sec+'s ago'):('updated '+Math.round(sec/60)+'m ago');
-  },1000);
+    say('ago', sec<5?'updated just now':sec<60?('updated '+sec+'s ago'):('updated '+Math.round(sec/60)+'m ago'));
+  }
+  setInterval(showAge,1000);
 
   // ── LIVE mode: read the public token-keyed CloudKit record, poll, render. ──
   // 🔴 A REAL TOKEN MUST NEVER REACH THE DEMO. THIS PAGE USED TO FALL BACK TO IT, AND THE DEMO
@@ -439,7 +531,7 @@
   // through a path the staleness/purge guards in `check_legal_mirror.sh` do not cover.
   //
   // Failing to open the link is not information about the walk, so we say exactly that and stop.
-  // Demo remains reachable only where it is honest — an explicit `#demo`, or no fragment at all.
+  // Demo remains reachable only where it is honest: an explicit `#demo`.
   function runLive(token){
     if(!CONFIG.apiToken){
       return showEnded('unreachable');
@@ -465,7 +557,7 @@
       missingRecords++;
       // The recipient can open a link before the phone's first CloudKit write completes.
       // Absence before a successful live read does not prove a trip has ended.
-      if(missingRecords>=2) showEnded(hasSeenLiveRecord?'closed':'unreachable');
+      if(missingRecords>=2) showEnded(hasSeenLiveRecord?'closed':'unreachable', true);
     }
     // CloudKit can finish two reads out of order. Only an explicit arrival can
     // supersede a newer response. Stop asking once that terminal record is seen.
@@ -485,7 +577,7 @@
         completed=sequence;
         // A RecordsResponse may RESOLVE despite a failed individual fetch. Only CloudKit's
         // explicit NOT_FOUND (or a deleted record marker) is evidence of absence. An empty
-        // records array with no error is ambiguous and must not become "Trip ended".
+        // records array with no error is ambiguous and must not become a closed link.
         if(resp && resp.hasErrors){
           const errors=resp.errors || [];
           if(!rec && errors.length===1 && errors[0].ckErrorCode==='NOT_FOUND') noteMissingRecord();
@@ -538,33 +630,35 @@
           lastUpdateMs = modified;
           return showEnded('silent');
         }
+        // A live trip always has a place, and the map can't open without one.
+        if(trip.lat==null || trip.lng==null){ noteReadFailure(); return; }
         // A fresh, well-formed read contradicts a 'silent'/'unreachable' overlay — lift it.
         render(trip);
         missingRecords=0;
         failedReads=0;
         hasSeenLiveRecord=true;
         clearEnded();
-        document.getElementById('liveBadge').style.display='';
+        showLive();
       }catch(e){
         if(sequence>=completed && latchedState!=='arrived'){ completed=sequence; noteReadFailure(); }
       }
     }
-    document.getElementById('modeLine').textContent='Following live';
     tick(); setInterval(tick, CONFIG.pollMs);
   }
 
   // ── DEMO mode: a scripted San Francisco trip so the experience is visible with zero backend. ──
-  // Reached ONLY from the explicit entry points below (`#demo`, or no fragment) — never as a
-  // fallback from a real token. The guard is belt-and-braces against a future edit reintroducing
-  // that call: this function fabricates a trip and ends it with an arrival, so the presence of a
-  // share token in the URL is by itself disqualifying, whatever the caller believed.
+  // Reached ONLY from an explicit `#demo` — never as a fallback from a real token, nor from a link that
+  // lost its # part. The guard is belt-and-braces against a future edit reintroducing either call:
+  // this function fabricates a trip and ends it with an arrival, so any other fragment in the URL,
+  // or none, is by itself disqualifying, whatever the caller believed.
   function runDemo(){
     const frag=(location.hash||'').replace(/^#/,'').trim();
-    if(frag && frag.toLowerCase()!=='demo'){ return showEnded('unreachable'); }
+    if(frag.toLowerCase()!=='demo' || !map){ return showEnded('unreachable'); }
     document.getElementById('demoFlag').style.display='block';
     // Say so in the status line too, not only in the corner badge. The line otherwise reads
     // "Following live", which is the one thing a scripted trip is not.
-    document.getElementById('modeLine').textContent='Demo — a sample trip, not a real one';
+    say('modeLine', 'Demo — a sample trip, not a real one');
+    nameTab('Sample trip');
     // Ferry Building → Union Square, a few illustrative waypoints.
     const route=[[37.7955,-122.3937],[37.7943,-122.3970],[37.7929,-122.4001],[37.7913,-122.4027],
                  [37.7897,-122.4046],[37.7886,-122.4060],[37.7879,-122.4074]];
@@ -584,7 +678,8 @@
         score:82, dest:'Union Square, San Francisco', destLat:dest[0], destLng:dest[1]});
       // The scripted demo trip completes, so it genuinely IS an arrival — 'arrived', not the
       // old boolean `true` (which would now fall through to 'closed' and demo the wrong state).
-      if(t<1) requestAnimationFrame(frame); else setTimeout(()=>showEnded('arrived'),900);
+      if(t<1) requestAnimationFrame(frame);
+      else setTimeout(()=>{ showEnded('arrived'); nameTab('Sample trip'); },900);
     }
     requestAnimationFrame(frame);
   }
@@ -593,7 +688,9 @@
   // A second link opened in this tab must replace even a running sample trip.
   if(typeof window!=='undefined') window.addEventListener('hashchange',()=>location.reload());
   const hash=(location.hash||'').replace(/^#/,'').trim();
-  if(!hash || hash.toLowerCase()==='demo') runDemo();
+  // A link that lost its # part is someone's real link cut short: say so, never play them an invented trip.
+  if(!hash) showEnded('incomplete');
+  else if(hash.toLowerCase()==='demo') runDemo();
   else runLive(hash);
   </script>
 </body>

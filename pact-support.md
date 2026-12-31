@@ -10,15 +10,11 @@ Email [genesiscipherlabs@gmail.com](mailto:genesiscipherlabs@gmail.com) for help
 
 Include your platform, app version and a brief description of the problem. Do not email invoices, bank details, tax identifiers or client information.
 
-## Invoice payments with Stripe
+## Requesting payment
 
-If your version of Pact includes Stripe, you need a compatible payment portal. Ask your operator for its HTTPS address. In the portal, open **Payments**, complete Stripe setup and choose **Create pairing code**. Paste the entire link in **Settings → Invoices & payments → Stripe** within five minutes. Verify the address and account before continuing. Keep codes, payment links and Stripe keys private.
+Open an issued invoice with a balance and choose **Request payment**. Choose a method and check the payee, amount and currency before showing a QR code or sharing a link. If a saved link is unavailable, update your payment details for future invoices or enter a supported live HTTPS link for this request.
 
-Open an issued invoice with a balance and choose **Request payment → Collect with Stripe**. Check for an existing page first. Review the client, amount, fee, account and mode before creating a page. Only share live links with clients. Test payments cannot be recorded as income.
-
-Choose **Check payment** before recording a receipt. If payment is pending or the result is uncertain, check the portal before trying again. Review refunds and disputes with your payment provider. If the invoice changes, revoke the old page before sending another request.
-
-Pair again after quitting Pact or after 12 hours. You can disconnect all paired apps from **Payments** in the portal. Existing payment pages stay active until you revoke them or the payment completes.
+Check your bank or payment provider before recording a receipt. Use **Record payment** for a partial payment. If a link you already sent is out of date, revoke it with the service that created it.
 
 ## App purchases and backups
 

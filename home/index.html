@@ -6,7 +6,7 @@
   <meta name="apple-itunes-app" content="app-id=6775227516">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kQdj6MFrRUjchGpRxtibjNV1Jd7y3tdp6/OOctIiCwU='; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.genesiscipherlabs.io; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lxaVNnkRsC0nCQGIjOHi0SmhtDdPj4W3LdUZiqk/Jbg='; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.genesiscipherlabs.io; form-action 'none'; base-uri 'none'">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#005482">
   <title>Everyone home? · HomeSafe</title>
@@ -23,15 +23,15 @@
   <!--
     "Everyone home?" board. The night's link travels in this page's fragment (after "#"), which
     browsers never send to a web host. The page reads it and sends it only as a request header to the
-    HomeSafe API, never in a URL. The board holds names (or emoji), out / heading home / home and their
-    times: no location, for anyone. This browser keeps its own member secret in localStorage until you
+    HomeSafe API, never in a URL. The board holds names, status, update times and optional ETAs.
+    The page never requests location. This browser keeps its own member secret in localStorage until you
     leave or the night ends. No analytics, no cookies, no third-party script.
-    Source: the HomeSafe app repository's dist/home/index.html; EveryoneHomeLink.swift builds the links.
+    Source: the HomeSafe app repository's dist/home/index.html; EveryoneHomeNight.swift builds the links.
   -->
   <style>
     :root { --ground: #f3f6f8; --card: rgba(255, 255, 255, 0.78); --ink: #0c141b; --ink2: #475058;
-            --accent: #0076b9; --accent-deep: #005482; --on-accent: #ffffff; --line: rgba(14, 21, 18, 0.12);
-            --out: #6a4fd6; --heading: #2f6fe0; --home: #0076b9; --chip-ink: #ffffff; }
+            --accent: #0066a1; --accent-deep: #005482; --on-accent: #ffffff; --line: rgba(14, 21, 18, 0.12);
+            --out: #583ac5; --heading: #1553ad; --home: #0066a1; --chip-ink: #ffffff; }
     @media (prefers-color-scheme: dark) {
       :root { --ground: #051018; --card: rgba(255, 255, 255, 0.07); --ink: #eef3f7; --ink2: #a9b6c0;
               --accent: #33ccff; --accent-deep: #0076b9; --on-accent: #03121c; --line: rgba(255, 255, 255, 0.12);
@@ -45,9 +45,17 @@
             backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); margin-bottom: 14px; }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: -0.01em; margin: 4px 4px 14px; }
     .brand svg { width: 22px; height: 22px; }
-    h1 { margin: 0; font-size: 26px; line-height: 1.15; letter-spacing: -0.01em; }
+    h1 { margin: 0; overflow-wrap: anywhere; font-size: 26px; line-height: 1.15; letter-spacing: -0.01em; }
     p { margin: 0 0 12px; }
     .small { font-size: 14px; color: var(--ink2); }
+    h2 { margin: 0 0 6px; font-size: 19px; }
+    .stores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(118px,100%), 1fr)); gap: 8px; }
+    .stores .button { margin: 0; padding: 12px 6px; font-size: 16px; }
+    .stores span { display: block; margin-top: 4px; text-align: center; }
+    #audience, footer { margin: 10px 0 0; }
+    footer { text-align: center; }
+    footer a { display: inline-block; padding: 12px; }
+    .head > :last-child { min-width: 0; }
     .head { display: flex; align-items: center; gap: 16px; }
     .ring { position: relative; width: 84px; height: 84px; flex: none; }
     .ring svg { width: 84px; height: 84px; transform: rotate(-90deg); }
@@ -64,10 +72,10 @@
               color: #fff; font-weight: 800; font-size: 19px; position: relative; }
     .avatar.emoji { font-size: 22px; }
     .avatar.home::after { content: "✓"; position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px;
-              border-radius: 50%; background: var(--home); color: #fff; font-size: 11px; display: grid; place-content: center;
+              border-radius: 50%; background: var(--home); color: var(--chip-ink); font-size: 11px; display: grid; place-content: center;
               border: 2px solid var(--ground); }
     .who { flex: 1; min-width: 0; }
-    .who b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .who b { display: block; overflow-wrap: anywhere; }
     .chip { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; color: var(--chip-ink); white-space: nowrap; }
     .chip.out { background: transparent; color: var(--out); border: 1px solid var(--out); }
     .chip.heading_home { background: var(--heading); }
@@ -94,7 +102,7 @@
             background: var(--card); color: var(--ink); font: inherit; }
     .emoji-row { display: flex; gap: 4px; overflow-x: auto; margin: 8px 0 0; }
     .emoji-row button { min-width: 44px; min-height: 44px; border: 0; background: transparent; font-size: 24px; border-radius: 50%; }
-    .toast { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); background: var(--home); color: #fff;
+    .toast { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); background: var(--home); color: var(--chip-ink); max-width: 94%; overflow-wrap: anywhere;
              padding: 10px 18px; border-radius: 999px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
     .allhome { color: var(--home); font-weight: 800; }
     .art { display: block; margin: 0 auto 12px; width: 120px; height: 120px; }
@@ -102,6 +110,19 @@
     a { color: var(--accent); }
     :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     [hidden] { display: none !important; }
+    @media (max-width: 390px) {
+      .card { padding: 14px; }
+      .head, li { gap: 8px; }
+      .avatar { width: 34px; height: 34px; }
+      .menu { padding-left: 0; }
+      .menu .button { padding: 10px; }
+    }
+    @media (max-width: 420px) {
+      #members li:not(.menu) { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 4px 8px; }
+      .avatar, .more { grid-row: span 2; }
+      .more { grid-column: 3; grid-row: 1 / 3; }
+      .chip { grid-column: 2; max-width: none; justify-self: start; }
+    }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   </style>
 </head>
@@ -122,13 +143,17 @@
         <circle class="dot" cx="90" cy="88" r="7" fill="#946bf2" stroke="#fff" stroke-width="1.5"/>
       </svg>
       <h1 id="title">Everyone home?</h1>
-      <p class="small" id="lead">Friends tick themselves home. No app, no sign-up.</p>
+      <p class="small" id="lead"></p>
+      <noscript>Turn on JavaScript to view this board or message your group directly.</noscript>
     </section>
 
-    <p class="small" id="readError" role="alert" hidden></p>
+    <section class="card" id="readError" hidden>
+      <p class="small" id="readMessage" role="alert"></p>
+      <button class="button quiet" id="retry">Try again</button>
+    </section>
     <section class="card" id="board" hidden aria-live="polite">
       <div class="head">
-        <div class="ring" aria-hidden="true">
+        <div class="ring" id="progress" aria-hidden="true">
           <svg viewBox="0 0 84 84"><circle class="track" cx="42" cy="42" r="36"/><circle class="fill" id="ringFill" cx="42" cy="42" r="36" stroke-dasharray="226.2" stroke-dashoffset="226.2"/></svg>
           <div class="num"><b id="homeCount">0</b><span id="ofCount">of 0</span></div>
         </div>
@@ -138,19 +163,23 @@
           <p class="small" id="expires" style="margin:2px 0 0"></p>
         </div>
       </div>
-      <ul id="members" style="margin-top:12px"></ul>
+      <p id="audience" class="small">Anyone with the link sees names, manual updates and optional ETAs. No location tracking.</p>
     </section>
 
     <section class="card" id="join" hidden>
+      <h2>Join here</h2>
+      <p class="small">No app or account needed. Keep the link private.</p>
       <label for="name"><b>Your name or emoji</b></label>
       <input id="name" maxlength="24" autocomplete="nickname" enterkeyhint="go" style="margin-top:8px">
       <div class="emoji-row" id="emojiRow"></div>
-      <button class="button" id="joinButton" disabled>Join</button>
+      <button class="button" id="joinButton" disabled>Join the board</button>
       <p class="small" id="joinError" role="alert" style="margin:10px 0 0"></p>
-      <a class="button quiet" id="openApp" href="homesafe://everyone-home">Have HomeSafe? Open in the app</a>
+      <a class="button quiet" id="openApp" href="homesafe://everyone-home">Open in HomeSafe</a>
     </section>
 
     <section class="card" id="mine" hidden>
+      <h2>Update your status</h2>
+      <p class="small" id="sessionNote" hidden>Keep this tab open to update your status.</p>
       <div class="status" role="group" aria-label="My status">
         <button class="s-out" data-status="out" aria-pressed="false">✨<br>Out</button>
         <button class="s-heading_home" data-status="heading_home" aria-pressed="false">🚶<br>Heading home</button>
@@ -161,18 +190,28 @@
     </section>
 
     <section class="card" id="ended" hidden>
-      <h1>This night has ended</h1>
-      <p class="small" style="margin-top:8px">The board and every name on it are deleted. Ask for a new link next time.</p>
+      <h1 id="endTitle">This link is no longer available</h1>
+      <p class="small" id="endDetail" style="margin-top:8px">Ask the host for a new link or message your group.</p>
     </section>
-
-    <section class="card">
-      <p><b>Get your friends home with HomeSafe</b></p>
-      <p class="small">Start your own board, see how lit your walk home is, and share your ✓ in one tap.</p>
-      <a class="button" href="https://apps.apple.com/app/id6775227516">Get HomeSafe on the App Store</a>
-      <p class="small" style="margin:12px 0 0">Names and ticks only. No location, ever. Everything is deleted when the night ends.
-        Anyone with this link can see the board, so share it only with your group.
-        <a href="https://genesiscipher-labs.github.io/privacy/">Privacy</a> · <a href="https://genesiscipher-labs.github.io/terms/">Terms</a></p>
+    <section class="card" id="roster" aria-label="Group updates" aria-live="polite" hidden>
+      <ul id="members"></ul>
     </section>
+    <section class="card" id="apps">
+      <h2 id="getApp">Get HomeSafe</h2>
+      <div id="hostNext" role="status" hidden>
+        <h2>Host next time</h2>
+        <p class="small">On iPhone or iPad, tap <b>Everyone home?</b> below the destination field and sign in with Apple.</p>
+      </div>
+      <div class="stores">
+        <div><a class="button quiet" target="_blank" rel="noopener noreferrer" href="https://apps.apple.com/app/id6775227516">App Store</a>
+          <span class="small">Host or join</span></div>
+        <div><a class="button quiet" target="_blank" rel="noopener noreferrer" href="https://play.google.com/store/apps/details?id=com.genesiscipher.homesafe">Google Play</a>
+          <span class="small">Join only</span></div>
+      </div>
+    </section>
+    <footer class="small">
+      <a href="https://genesiscipher-labs.github.io/privacy/">Privacy</a> · <a href="https://genesiscipher-labs.github.io/terms/">Terms</a>
+    </footer>
   </main>
   <div class="toast" id="toast" role="status" hidden></div>
   <script>(function () {
@@ -196,10 +235,10 @@
       var first = Array.from ? (Array.from(String(name))[0] || "?") : String(name).charAt(0);
       return /\p{Extended_Pictographic}/u.test(first) ? first : first.toUpperCase();
     },
-    cleaned: function (raw) {
+    cleaned: function (raw, limit) {
       var text = String(raw || "").normalize("NFC").trim(), n = Array.from(text).length;
-      if (n < 1 || n > 24) { return null; }
-      if (/[\p{Cc}\p{Co}\p{Zl}\p{Zp}]/u.test(text) || /\p{Cf}/u.test(text.split("\u200D").join(""))) { return null; }
+      if (n < 1 || n > (limit || 24)) { return null; }
+      if (/[\p{Cc}\p{Cs}\p{Co}\p{Zl}\p{Zp}]/u.test(text) || /\p{Cf}/u.test(text.split("\u200D").join(""))) { return null; }
       var folded = text.normalize("NFKC").toLowerCase().replace(/[。｡․﹒]/g, ".");
       if (folded.indexOf("://") >= 0 || folded.indexOf("www.") >= 0 || /[\p{L}\p{N}]\.\p{L}{2,}/u.test(folded)) { return null; }
       return text;
@@ -231,12 +270,19 @@
   var storeKey = null, me = null, board = null, pollTimer = null, opened = null;
 
   var ended = false, saving = false, reading = false, revision = 0, expiryTimer;
-  var lastRender;
+  var lastRender, temporary;
   var clock = new Intl.DateTimeFormat([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
-  function load() { try { return JSON.parse(localStorage.getItem(storeKey)) || {}; } catch (e) { return {}; } }
-  function save(value) { try { localStorage.setItem(storeKey, JSON.stringify(value)); } catch (e) { /* private mode */ } }
-  function forget() { try { localStorage.removeItem(storeKey); } catch (e) { /* private mode */ } }
+  function load() {
+    if (temporary) return temporary;
+    try { return (storeKey && JSON.parse(localStorage.getItem(storeKey))) || {}; } catch (e) { return {}; }
+  }
+  function save(value) {
+    try { if (storeKey) { localStorage.setItem(storeKey, JSON.stringify(value)); temporary = null; return; } } catch (e) { /* private mode */ }
+    temporary = value;
+    $("sessionNote").hidden = false;
+  }
+  function forget() { temporary = null; try { if (storeKey) localStorage.removeItem(storeKey); } catch (e) { /* private mode */ } }
 
   function call(method, path, header, value, body) {
     var headers = { "Accept": "application/json" };
@@ -248,25 +294,38 @@
       cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error" })
       .then(function (response) {
         return response.json().catch(function () { return {}; }).then(function (json) {
-          if (!response.ok) { var e = new Error(EH.error(response.status, json.code)); e.ended = response.status === 404; throw e; }
+          if (!response.ok) {
+            var e = new Error(EH.error(response.status, json && json.code));
+            e.userMessage = e.message; e.ended = response.status === 404; e.member = json && json.code === "member_unavailable"; throw e;
+          }
           return json;
         });
       }).finally(function () { clearTimeout(timeout); });
   }
 
-  function toast(text) {
+  function toast(text, personal) {
+    toast.personal = personal;
     var t = $("toast"); t.textContent = text; t.hidden = false;
     clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.hidden = true; }, 3500);
   }
 
-  function showEnded() {
+  function showEnded(reason) {
+    if (ended) return;
     ended = true;
     clearTimeout(expiryTimer);
     clearInterval(pollTimer);
     document.removeEventListener("visibilitychange", refresh);
     $("toast").hidden = $("readError").hidden = true;
     forget();
-    ["intro", "board", "join", "mine"].forEach(function (id) { $(id).hidden = true; });
+    offerHosting(false);
+    ["intro", "board", "roster", "join", "mine"].forEach(function (id) { $(id).hidden = true; });
+    me = board = lastRender = null;
+    $("members").textContent = $("name").value = $("boardTitle").textContent = "";
+    $("openApp").href = "homesafe://everyone-home";
+    if (reason === "left" || reason === "member") {
+      $("endTitle").textContent = reason === "left" ? "You left this night" : "Your check-in is no longer available";
+      $("endDetail").textContent = reason === "left" ? "Your name has been removed from the board." : "Contact your group directly if you need to check in.";
+    }
     $("ended").hidden = false;
   }
 
@@ -289,14 +348,30 @@
     return ended;
   }
 
+  function validSecret(value) { return typeof value === "string" && /^[a-z2-7]{32}$/.test(value); }
+
+  // Accept the service's timestamp with its offset. Date.parse alone coerces arrays and rolls February 30 into March.
+  function validInstant(value) {
+    if (typeof value !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) ||
+        !Number.isFinite(Date.parse(value))) return false;
+    var day = value.slice(0, 10);
+    return new Date(day).toISOString().slice(0, 10) === day;
+  }
+
+  function validMember(m) {
+    return m && typeof m.memberId === "string" && m.memberId.trim() &&
+      typeof m.displayName === "string" && EH.cleaned(m.displayName) &&
+      typeof m.status === "string" && Object.prototype.hasOwnProperty.call(LABEL, m.status) && validInstant(m.statusAt);
+  }
+
   function render(next) {
     if (expired()) { return; }
-    if (!Array.isArray(next.members) || !Number.isFinite(Date.parse(next.expiresAt)) ||
-        next.members.some(function (m) { return !Number.isFinite(Date.parse(m.statusAt)); })) {
-      throw new Error(EH.error(0));
-    }
+    if (!next || !Array.isArray(next.members) || next.members.length > 30 || !next.members.every(validMember) ||
+        new Set(next.members.map(function (m) { return m.memberId; })).size !== next.members.length ||
+        typeof next.title !== "string" || !EH.cleaned(next.title, 40) || !validInstant(next.expiresAt)) throw new Error(EH.error(0));
     var previous = board; board = next;
-    var hidden = load().hidden || [];
+    var saved = load(), hidden = Array.isArray(saved.hidden) ? saved.hidden : [];
     if (expired()) { return; }
     // Keep keyboard focus and the live region intact on a quiet poll.
     var signature = JSON.stringify([next, hidden, opened, me && me.memberId]);
@@ -306,9 +381,10 @@
     expiryTimer = setTimeout(expired, Math.max(0, Date.parse(next.expiresAt) - Date.now()));
     var members = next.members.filter(function (m) { return hidden.indexOf(m.memberId) < 0; });
     var c = EH.count(members, next.members.length);
-    $("board").hidden = false;
-    $("intro").hidden = !!me;
-    $("title").textContent = next.title;
+    $("board").hidden = $("progress").hidden = $("countLine").hidden = false;
+    $("intro").hidden = true;
+    $("roster").hidden = !members.length;
+    if (!me) $("join").hidden = false;
     $("boardTitle").textContent = next.title;
     $("homeCount").textContent = c.home;
     $("ofCount").textContent = "of " + c.total;
@@ -323,7 +399,8 @@
       var who = document.createElement("div"); who.className = "who";
       var name = document.createElement("b"); name.textContent = m.displayName + (me && me.memberId === m.memberId ? " (you)" : "");
       var detail = document.createElement("span"); detail.className = "small";
-      detail.textContent = (m.status === "home" ? "home ✓ " : "") + time(m.statusAt) + (m.etaMinutes ? " · about " + EH.tripLength(m.etaMinutes) : "");
+      detail.textContent = time(m.statusAt) + (m.status === "heading_home" &&
+        Number.isInteger(m.etaMinutes) && m.etaMinutes > 0 && m.etaMinutes <= 600 ? " · about " + EH.tripLength(m.etaMinutes) : "");
       who.appendChild(name); who.appendChild(detail); li.appendChild(who);
       var chip = document.createElement("span"); chip.className = "chip " + m.status; chip.textContent = LABEL[m.status] || m.status;
       li.appendChild(chip);
@@ -345,10 +422,11 @@
       }
     });
     if (me) {
-      var mine = next.members.filter(function (m) { return m.memberId === me.memberId; })[0];
-      Array.prototype.forEach.call(document.querySelectorAll(".status button"), function (b) {
-        b.setAttribute("aria-pressed", String(!!mine && mine.status === b.getAttribute("data-status")));
-      });
+      var mine = next.members.find(function (m) { return m.memberId === me.memberId; });
+      if (!mine) { showEnded("member"); return; }
+      if (mine.status !== "home") offerHosting(false);
+      showMine();
+      selectStatus(mine.status);
     }
     if (previous) {
       var before = {};
@@ -359,47 +437,70 @@
     }
   }
 
-  function refresh() {
+  function selectStatus(status) {
+    Array.prototype.forEach.call(document.querySelectorAll(".status button"), function (b) {
+      b.setAttribute("aria-pressed", String(status === b.getAttribute("data-status")));
+    });
+  }
+
+  function refresh(confirmedHome) {
     if (expired() || saving || reading || document.visibilityState === "hidden") { return; }
     var current = revision;
     reading = true;
     call("GET", "/v1/nights/board", "X-HomeSafe-Join-Token", joinToken).then(function (next) {
       if (current !== revision || expired()) { return; }
-      $("readError").hidden = true;
       render(next);
+      $("readError").hidden = true;
+      if (confirmedHome === true && me && next.members.some(function (m) {
+        return m.memberId === me.memberId && m.status === "home";
+      })) offerHosting(true);
     }).catch(function (e) {
       if (current !== revision || expired()) { return; }
       if (e.ended) { showEnded(); return; }
-      $("readError").textContent = board ? "Can't refresh. Showing the last update." : EH.error(0);
+      offerHosting(false);
+      // Keep the title and personal controls. Withdraw group claims until a full read succeeds.
+      lastRender = null;
+      $("progress").hidden = $("countLine").hidden = $("roster").hidden = true;
+      if (!toast.personal) $("toast").hidden = true;
+      $("lead").textContent = "";
+      $("readMessage").textContent = board ? "Offline or out of date. Message your group if needed." : EH.error(0);
       $("readError").hidden = false;
     }).finally(function () { if (current === revision) { reading = false; } });
   }
 
   function setSaving(value) {
     saving = value;
-    if (value) { revision++; reading = false; }
+    if (value) { revision++; reading = false; $("toast").hidden = true; offerHosting(false); }
     Array.prototype.forEach.call(document.querySelectorAll("#join button, #mine button, #name"), function (control) {
       control.disabled = value;
     });
     $("joinButton").disabled = value || !EH.cleaned($("name").value);
   }
 
+  // Keep one set of fixed store links. Only a personal check-in brings them above a long roster.
+  function offerHosting(show) {
+    if ($("hostNext").hidden === !show) return;
+    $("hostNext").hidden = !show;
+    $("getApp").hidden = show;
+    if (show) $("roster").before($("apps")); else $("roster").after($("apps"));
+  }
+
   function showMine() { $("join").hidden = true; $("mine").hidden = false; $("intro").hidden = true; }
 
   function join() {
-    if (expired() || saving || me) { return; }
+    if (expired() || saving || me || !board) { return; }
     var name = EH.cleaned($("name").value);
     if (!name) { $("joinError").textContent = "Use plain text or emoji, no links."; return; }
     setSaving(true); $("joinError").textContent = "";
     call("POST", "/v1/nights/members", "X-HomeSafe-Join-Token", joinToken, { displayName: name }).then(function (json) {
       if (expired()) { return; }
       setSaving(false);
-      if (!json.member || !json.member.memberId || !json.memberSecret) {
+      if (!json || !validMember(json.member) || !validSecret(json.memberSecret)) {
         $("joinError").textContent = EH.error(0); return;
       }
       me = { secret: json.memberSecret, memberId: json.member.memberId, hidden: load().hidden || [] };
       save(me); showMine(); refresh();
-    }, function (e) { if (e.ended) { showEnded(); } else { $("joinError").textContent = e.message; setSaving(false); } });
+    }, function (e) { if (e.ended) { showEnded(); } else { $("joinError").textContent = e.userMessage || EH.error(0); setSaving(false); } });
   }
 
   function setStatus(status) {
@@ -409,8 +510,15 @@
     call("PATCH", "/v1/nights/members/me", "X-HomeSafe-Member-Secret", me.secret, { status: status }).then(function (json) {
       if (expired()) { return; }
       setSaving(false);
-      if (!json.member || json.member.memberId !== me.memberId || json.member.status !== status) {
-        $("mineError").textContent = EH.error(0); refresh(); return;
+      if (!json || !validMember(json.member) || json.member.memberId !== me.memberId || json.member.status !== status) {
+        $("mineError").textContent = "Update unconfirmed. Check the board or message your group."; refresh(); return;
+      }
+      // A personal acknowledgement cannot refresh other people's ticks after a failed read.
+      if (!$("readError").hidden) {
+        selectStatus(status);
+        if (status === "home") toast("Home update sent ✓", true);
+        refresh(status === "home");
+        return;
       }
       // The post-join read may still be in flight when the first status is sent.
       if (!board || !board.members.some(function (m) { return m.memberId === me.memberId; })) {
@@ -420,23 +528,33 @@
           members: board.members.map(function (m) { return m.memberId === me.memberId ? json.member : m; })
         }));
       }
-      if (status === "home") { toast("Ticked ✓"); }
-    }, function (e) { if (e.ended) { showEnded(); } else { setSaving(false); $("mineError").textContent = e.message; } });
+      if (status === "home" && !expired()) { offerHosting(true); toast("Home update sent ✓", true); }
+    }, failedUpdate);
+  }
+
+  function failedUpdate(e) {
+    if (expired()) return;
+    if (e.ended) { showEnded(e.member ? "member" : null); return; }
+    setSaving(false);
+    $("mineError").textContent = "Couldn’t confirm the update. Try again or message your group directly.";
   }
 
   function leave() {
     if (expired() || saving || !me) { return; }
     setSaving(true);
-    call("DELETE", "/v1/nights/members/me", "X-HomeSafe-Member-Secret", me.secret).then(showEnded, function (e) {
-      if (e.ended) { showEnded(); } else { setSaving(false); $("mineError").textContent = e.message; }
-    });
+    call("DELETE", "/v1/nights/members/me", "X-HomeSafe-Member-Secret", me.secret).then(function (json) {
+      if (!json || json.status !== "left") { failedUpdate({}); return; }
+      if (!expired()) showEnded("left");
+    }, failedUpdate);
   }
 
   function start(digest) {
-    storeKey = "homesafe.night." + digest;
+    if (digest) storeKey = "homesafe.night." + digest;
+    $("lead").textContent = "Opening the board…";
     $("openApp").href = "homesafe://everyone-home#" + joinToken;
     var stored = load();
-    if (stored.secret && /^[a-z2-7]{32}$/.test(stored.secret)) { me = stored; showMine(); } else { $("join").hidden = false; }
+    if (typeof stored.memberId === "string" && stored.memberId && validSecret(stored.secret)) me = stored;
+    $("retry").addEventListener("click", refresh);
     EMOJI.forEach(function (e) {
       var b = document.createElement("button"); b.type = "button"; b.textContent = e; b.setAttribute("aria-label", e);
       b.addEventListener("click", function () { $("name").value = e; $("joinButton").disabled = false; });
@@ -455,13 +573,18 @@
   }
 
   if (!joinToken) {
-    $("lead").textContent = "This link is missing its code. Ask the person who sent it to share it again.";
+    $("lead").textContent = "Missing invite code. Ask the host for a new link.";
     return;
   }
-  // The browser keeps its member secret under a digest of the link, never the link itself.
+  // An unsupported digest leaves controls in this tab only. Never store the link as a fallback.
+  if (typeof fetch !== "function" || typeof AbortController === "undefined") {
+    $("lead").textContent = "Open the link in a current browser, or check in with your group directly.";
+    return;
+  }
+  if (typeof crypto === "undefined" || !crypto.subtle || typeof TextEncoder === "undefined") { start(null); return; }
   crypto.subtle.digest("SHA-256", new TextEncoder().encode(joinToken)).then(function (bytes) {
     start(Array.from(new Uint8Array(bytes)).slice(0, 8).map(function (b) { return b.toString(16).padStart(2, "0"); }).join(""));
-  });
+  }, function () { start(null); });
 })();</script>
 </body>
 </html>

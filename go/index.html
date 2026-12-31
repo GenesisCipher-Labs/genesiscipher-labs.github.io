@@ -6,7 +6,7 @@
   <meta name="apple-itunes-app" content="app-id=6775227516">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cZmVvUN1CrE4B7OxXSDFa8HYbgb31NDnIaa52HR/LXg='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-u1+Obti+dzqx5Wviq9nOFUdqB/k4GwX4itfUjFkm98U='; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="Get home from here">
   <meta property="og:description" content="Plan your way home from this venue with HomeSafe.">
@@ -14,14 +14,14 @@
   <!--
     A venue's "get home from here" sticker opens this page when HomeSafe is not installed. The venue
     travels in the fragment (after "#"), which browsers never send to a web host. This page reads it
-    only to show the venue's name and hand the link to the app (homesafe://go#…) when the visitor taps
+    only to show the starting point and hand the link to the app (homesafe://go#…) when the visitor taps
     Open. It makes no request, loads nothing, stores nothing and keeps no analytics.
     Source: the HomeSafe app repository's dist/go/index.html; VenueLink.swift parses the same links, with
     the same rules, and Tools/make_venue_qr prints the stickers.
   -->
   <style>
     :root { --ground: #f3f6f8; --card: rgba(255, 255, 255, 0.78); --ink: #0d121f; --ink2: #475159;
-            --accent: #0076b9; --on-accent: #ffffff; --night: #051f31; --lamp: #f2c74d; }
+            --accent: #0066a1; --on-accent: #ffffff; --night: #051f31; --lamp: #f2c74d; }
     @media (prefers-color-scheme: dark) {
       :root { --ground: #05111a; --card: rgba(255, 255, 255, 0.07); --ink: #eef3f7; --ink2: #a9b6c0;
               --accent: #33ccff; --on-accent: #05111a; }
@@ -30,18 +30,29 @@
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
            background: var(--ground); color: var(--ink);
            font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    main { width: 100%; max-width: 420px; padding: 24px; border-radius: 24px; background: var(--card);
+    main { width: 100%; min-width: 0; max-width: 440px; padding: clamp(16px, 5vw, 24px); border-radius: 24px; background: var(--card);
            border: 1px solid rgba(127, 127, 127, 0.18); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
     .street { display: block; width: 100%; height: auto; border-radius: 16px; background: var(--night); margin: 0 0 20px; }
     .eyebrow { margin: 0 0 4px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
     h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.15; letter-spacing: -0.01em; }
-    .venue { margin: 0 0 20px; font-size: 21px; font-weight: 600; overflow-wrap: anywhere; }
+    .pin { padding-left: 12px; border-left: 3px solid var(--accent); margin: 18px 0; }
+    .venue { margin: 0; font-size: 21px; font-weight: 650; overflow-wrap: anywhere; }
+    #coordinates { margin: 2px 0 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     p { margin: 0 0 16px; }
     .small { font-size: 15px; color: var(--ink2); }
     .button { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 20px; margin: 0 0 12px;
               border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 650; text-decoration: none; }
-    .open { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 0 0 16px;
-            color: var(--accent); font-weight: 600; text-decoration: none; }
+    .stores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(118px,100%), 1fr)); gap: 12px;
+              border-top: 1px solid rgba(127,127,127,0.3); padding-top: 18px; text-align: center; }
+    .stores .button { color: var(--accent); background: transparent; border: 1px solid currentColor; margin: 4px 0 0;
+                      font-size: 16px; padding: 10px 6px; }
+    .foot { margin: 18px 0 0; font-size: 14px; color: var(--ink2); }
+    [hidden] { display: none !important; }
+    @media (max-width: 360px) {
+      h1 { font-size: 24px; }
+      .stores .button { font-size: 15px; }
+    }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
     a { color: var(--accent); }
   </style>
 </head>
@@ -63,19 +74,29 @@
         <line x1="150" y1="46" x2="150" y2="92"/><line x1="210" y1="46" x2="210" y2="92"/>
         <line x1="270" y1="46" x2="270" y2="92"/><line x1="330" y1="46" x2="330" y2="92"/></g>
     </svg>
-    <section id="venue">
-      <p class="eyebrow">HomeSafe</p>
+    <p class="eyebrow">HomeSafe</p>
+    <section id="venue" hidden>
       <h1>Get home from here</h1>
-      <p id="name" class="venue">This venue</p>
-      <a class="button" href="https://apps.apple.com/app/id6775227516">Get HomeSafe</a>
-      <a id="open" class="open" href="homesafe://go">Open in HomeSafe</a>
-      <p class="small">HomeSafe opens with this venue as your start point. The venue travels inside this link; this page doesn't store it or send it anywhere.</p>
+      <div class="pin">
+        <p id="name" class="venue" dir="auto"></p>
+        <p id="coordinates" class="small" dir="ltr"></p>
+      </div>
+      <p class="small">Anyone can print a code. Check the venue and pin before leaving.</p>
+      <a id="open" class="button" href="homesafe://go">Open in HomeSafe</a>
+      <p class="small">Just installed? Try Open again. If it fails, search for the venue in HomeSafe.</p>
     </section>
     <section id="broken" hidden>
-      <h1>This link can't be opened</h1>
-      <p class="small">Part of it may be missing. Ask the venue for a new one, or open HomeSafe and search for where you are.</p>
-      <a class="button" href="https://apps.apple.com/app/id6775227516">Get HomeSafe</a>
+      <h1>Invalid venue link</h1>
+      <p>Scan again or search for the venue in HomeSafe.</p>
     </section>
+    <noscript><p>Enable JavaScript or search for the venue in HomeSafe.</p></noscript>
+    <div class="stores">
+      <div><span class="small">iPhone &amp; iPad</span>
+        <a class="button" aria-label="Get HomeSafe on the App Store" target="_blank" rel="noopener noreferrer" href="https://apps.apple.com/app/id6775227516">Get HomeSafe</a></div>
+      <div><span class="small">Android</span>
+        <a class="button" aria-label="Get HomeSafe on Google Play" target="_blank" rel="noopener noreferrer" href="https://play.google.com/store/apps/details?id=com.genesiscipher.homesafe">Google Play</a></div>
+    </div>
+    <p class="foot">This page never saves the pin or sends it to a store.</p>
   </main>
   <script>(function () {
   var WHITE = [0x9, 0xA, 0xB, 0xC, 0xD, 0x20, 0x85, 0xA0, 0x1680, 0x2000, 0x2001, 0x2002, 0x2003, 0x2004,
@@ -108,7 +129,8 @@
   }
   function venue() {
     var hash = window.location.hash;
-    if (window.location.search || hash.length < 3 || hash.length > 1025 || hash.slice(0, 3) !== "#v=") return null;
+    if (window.location.search || String(window.location.href).split("#")[0].includes("?") ||
+        hash.length < 3 || hash.length > 1025 || hash.slice(0, 3) !== "#v=") return null;
     var body = hash.slice(3), first = body.indexOf(","), parts;
     if (first < 0) return null;
     var second = body.indexOf(",", first + 1);
@@ -129,6 +151,7 @@
     document.getElementById("venue").hidden = !found;
     document.getElementById("broken").hidden = !!found;
     document.getElementById("name").textContent = found && found.name ? found.name : "This venue";
+    document.getElementById("coordinates").textContent = found ? found.lat.toFixed(5) + ", " + found.lon.toFixed(5) : "";
     document.getElementById("open").href = found
       ? "homesafe://go#v=" + found.lat.toFixed(5) + "," + found.lon.toFixed(5) + (found.name ? "," + encode(found.name) : "")
       : "homesafe://go";

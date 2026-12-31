@@ -6,7 +6,7 @@ description: How Pact handles data on Apple platforms.
 
 # Pact Privacy Policy
 
-Last updated: December 17, 2026
+Last updated: December 28, 2026
 
 This policy applies to Pact on Apple platforms. GenesisCipher Labs Private Limited is the data controller.
 
@@ -20,15 +20,11 @@ Any provider processing data for GenesisCipher Labs must protect it consistently
 
 Pact sends a document, export, message, payment link or backup only when you choose a destination. That destination may store it under its own privacy terms. If you enable automatic backups, Pact writes dated exports and a restorable book to the folder you choose. A cloud-synced folder may upload those files through its provider. Deleting data in Pact does not delete previously exported files or those backups.
 
-## Optional Stripe payments
+## Sharing a payment request, quote or media kit
 
-In versions that support Stripe, you can pair Pact with an HTTPS payment portal you choose. Only connect to a portal you trust. Its operator receives connection information, including your IP address, and associates a one-use pairing code with your portal account. Pact keeps the connection token in memory for up to 12 hours. The portal provides your account email, Stripe account identifier, setup status, fee and payment mode.
+Pact creates payment requests on your device. You choose who receives the payment details. If someone opens an external payment page, that service handles the visit under its own privacy policy.
 
-Checking an invoice sends an account-specific invoice identifier, payment mode and Stripe account identifier. Publishing requires your approval. It sends the creator and client names, invoice reference, balance, currency and fee settings. Pact does not upload the full invoice, book, tax records or bank details through this feature. Anyone with the payment link can view its summary.
-
-The portal stores the request and payment records, including status, dates and payment references. Stripe processes onboarding and checkout details on its own pages. Pact can retrieve a payment result for you to review and record. Review the portal operator’s privacy terms and [Stripe’s privacy policy](https://stripe.com/privacy) before using this option.
-
-Disconnecting, deleting local data or uninstalling Pact does not revoke shared payment links or erase portal or Stripe records. Use the portal to revoke outstanding links or end all app connections. Contact the operator or Stripe about records they hold.
+You can separately export a quote or media kit for a brand portal. Anyone with the exported file can read it. If you upload it to a portal, that operator receives the information shown in the preview. Review the operator’s policy before publishing. Deleting a local record does not remove copies you already shared.
 
 ## Retention and control
 

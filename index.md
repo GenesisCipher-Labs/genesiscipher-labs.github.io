@@ -42,6 +42,7 @@ body:has(.app-directory) nav a { color: #343c43; }
     <div class="actions">
       <a class="install" href="https://apps.apple.com/app/id6775227516" aria-label="Get HomeSafe on the App Store">Get on the App Store</a>
       <a href="/get/" aria-label="HomeSafe features and Android">Features and Android</a>
+      <a href="/cities/" aria-label="All HomeSafe cities">All cities</a>
     </div>
   </article>
   <article aria-labelledby="pact-name">

@@ -19,7 +19,7 @@
   gap: .25rem;
   padding: .2rem;
   border: 1px solid var(--demo-border);
-  border-radius: .9rem;
+  border-radius: 999px;
 }
 .demo-options label {
   position: relative;
@@ -39,7 +39,7 @@
   justify-content: center;
   min-height: 44px;
   padding: .45rem 1rem;
-  border-radius: .65rem;
+  border-radius: 999px;
   font-weight: 650;
 }
 .demo-options input:checked + span {
@@ -55,7 +55,7 @@
 [data-walkthroughs]:has(#demo-android:checked) [data-film="iphone"] {
   display: none;
 }
-[data-film] h2 {
+[data-film] h3 {
   font-size: 1.25rem;
   line-height: 1.2;
   margin: 0 0 .75rem;
@@ -86,9 +86,9 @@
 }
 .demo-share button {
   min-height: 44px;
-  padding: .45rem .85rem;
+  padding: .45rem 1.1rem;
   border: 1px solid var(--demo-border);
-  border-radius: .65rem;
+  border-radius: 999px;
   color: var(--demo-text);
   background: transparent;
   font: inherit;

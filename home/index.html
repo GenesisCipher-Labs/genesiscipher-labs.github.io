@@ -6,9 +6,10 @@
   <meta name="apple-itunes-app" content="app-id=6775227516">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lxaVNnkRsC0nCQGIjOHi0SmhtDdPj4W3LdUZiqk/Jbg='; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.genesiscipherlabs.io; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TDqljN2a0PO9XyDjRoxoK9tFcmthl/5QSiaIiy/MwRM='; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.genesiscipherlabs.io; form-action 'none'; base-uri 'none'">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#005482">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f6f8">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#051018">
   <title>Everyone home? · HomeSafe</title>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="HomeSafe">
@@ -18,7 +19,7 @@
   <meta property="og:image" content="https://genesiscipher-labs.github.io/home/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Three friends and a lit street, one house with a tick: Everyone home?">
+  <meta property="og:image:alt" content="Everyone home? Tick yourself home, no app needed. A ring shows 3 of 5 home.">
   <meta name="twitter:card" content="summary_large_image">
   <!--
     "Everyone home?" board. The night's link travels in this page's fragment (after "#"), which
@@ -29,101 +30,212 @@
     Source: the HomeSafe app repository's dist/home/index.html; EveryoneHomeNight.swift builds the links.
   -->
   <style>
-    :root { --ground: #f3f6f8; --card: rgba(255, 255, 255, 0.78); --ink: #0c141b; --ink2: #475058;
-            --accent: #0066a1; --accent-deep: #005482; --on-accent: #ffffff; --line: rgba(14, 21, 18, 0.12);
-            --out: #583ac5; --heading: #1553ad; --home: #0066a1; --chip-ink: #ffffff; }
+    :root { --ground: #f3f6f8; --card: #ffffff; --tile: #e9eff3; --ink: #0c141b; --ink2: #475058;
+            --accent: #0066a1; --on-accent: #ffffff; --soft: #e3f0f8; --line: rgba(12, 20, 27, 0.11); --field: #77838c;
+            --out: #583ac5; --heading: #1553ad; --sky: #2b9fe0; }
     @media (prefers-color-scheme: dark) {
-      :root { --ground: #051018; --card: rgba(255, 255, 255, 0.07); --ink: #eef3f7; --ink2: #a9b6c0;
-              --accent: #33ccff; --accent-deep: #0076b9; --on-accent: #03121c; --line: rgba(255, 255, 255, 0.12);
-              --out: #b19cff; --heading: #7fb0ff; --home: #33ccff; --chip-ink: #03121c; }
+      :root { --ground: #051018; --card: #0d1d2a; --tile: #1a2d3c; --ink: #eef3f7; --ink2: #a9b6c0;
+              --accent: #33ccff; --on-accent: #03121c; --soft: #0c3044; --line: rgba(255, 255, 255, 0.11); --field: #6b7f8d;
+              --out: #b19cff; --heading: #7fb0ff; --sky: #021a3d; }
     }
+    /* Every text size is in rem and every breakpoint about text is in em, so the page follows the reader's own size. */
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; padding: 20px 16px 40px; background: var(--ground); color: var(--ink);
-           font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    main { width: 100%; max-width: 460px; margin: 0 auto; }
-    .card { padding: 20px; border-radius: 24px; background: var(--card); border: 1px solid var(--line);
-            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); margin-bottom: 14px; }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: -0.01em; margin: 4px 4px 14px; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-bottom: 130px; }
+    body { margin: 0; background: var(--ground); color: var(--ink);
+           font: 1.0625rem/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    /* One column. "order" keeps the check-in bar last, where it can stick to the bottom edge and never cover a friend. */
+    main { display: flex; flex-direction: column; width: 100%; max-width: 492px; min-height: 100vh; min-height: 100dvh;
+           margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+    main > * { flex: none; }
+    #apps, #roster { order: 1; } #leaveBox { order: 3; } footer { order: 4; } #mine { order: 5; }
+    #join[hidden] ~ #audience { order: 2; }
+    #board[hidden] ~ #audience { display: none; }
+
+    .card { border-radius: 24px; background: var(--card); border: 1px solid var(--line); margin: 0 0 16px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9375rem; margin: 0 0 14px; color: var(--ink); }
     .brand svg { width: 22px; height: 22px; }
-    h1 { margin: 0; overflow-wrap: anywhere; font-size: 26px; line-height: 1.15; letter-spacing: -0.01em; }
-    p { margin: 0 0 12px; }
-    .small { font-size: 14px; color: var(--ink2); }
-    h2 { margin: 0 0 6px; font-size: 19px; }
-    .stores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(118px,100%), 1fr)); gap: 8px; }
-    .stores .button { margin: 0; padding: 12px 6px; font-size: 16px; }
-    .stores span { display: block; margin-top: 4px; text-align: center; }
-    #audience, footer { margin: 10px 0 0; }
-    footer { text-align: center; }
-    footer a { display: inline-block; padding: 12px; }
-    .head > :last-child { min-width: 0; }
-    .head { display: flex; align-items: center; gap: 16px; }
-    .ring { position: relative; width: 84px; height: 84px; flex: none; }
-    .ring svg { width: 84px; height: 84px; transform: rotate(-90deg); }
-    .ring circle { fill: none; stroke-width: 9; }
-    .ring .track { stroke: var(--line); }
-    .ring .fill { stroke: var(--home); stroke-linecap: round; transition: stroke-dashoffset 0.8s cubic-bezier(.3,1.4,.5,1); }
-    .ring .num { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-    .ring b { font-size: 28px; line-height: 1; font-weight: 900; }
-    .ring span { font-size: 11px; color: var(--ink2); font-weight: 600; }
-    ul { list-style: none; margin: 0; padding: 0; }
-    li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-    li:last-child { border-bottom: 0; }
-    .avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-content: center; flex: none;
-              color: #fff; font-weight: 800; font-size: 19px; position: relative; }
-    .avatar.emoji { font-size: 22px; }
-    .avatar.home::after { content: "✓"; position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px;
-              border-radius: 50%; background: var(--home); color: var(--chip-ink); font-size: 11px; display: grid; place-content: center;
-              border: 2px solid var(--ground); }
-    .who { flex: 1; min-width: 0; }
-    .who b { display: block; overflow-wrap: anywhere; }
-    .chip { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; color: var(--chip-ink); white-space: nowrap; }
-    .chip.out { background: transparent; color: var(--out); border: 1px solid var(--out); }
-    .chip.heading_home { background: var(--heading); }
-    .chip.home { background: var(--home); }
-    .more { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--ink2); font-size: 20px; border-radius: 12px; }
-    .menu { display: flex; gap: 8px; padding: 0 0 10px 56px; }
-    .menu button, .menu a { font-size: 14px; }
-    button, .button { font: inherit; cursor: pointer; }
-    .button { display: block; width: 100%; text-align: center; min-height: 50px; padding: 13px 20px; margin: 10px 0 0;
-              border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); font-weight: 700;
-              text-decoration: none; }
-    .button.quiet { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
-    .button[disabled] { opacity: 0.5; cursor: default; }
-    .status { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .status button { min-height: 64px; border-radius: 16px; border: 0; font-weight: 700; font-size: 14px; padding: 8px 4px; }
-    .status .s-out { color: var(--out); background: color-mix(in srgb, var(--out) 14%, transparent); }
-    .status .s-heading_home { color: var(--heading); background: color-mix(in srgb, var(--heading) 14%, transparent); }
-    .status .s-home { color: var(--home); background: color-mix(in srgb, var(--home) 14%, transparent); }
-    .status button[aria-pressed="true"] { color: var(--chip-ink); }
-    .status .s-out[aria-pressed="true"] { background: var(--out); }
-    .status .s-heading_home[aria-pressed="true"] { background: var(--heading); }
-    .status .s-home[aria-pressed="true"] { background: var(--home); }
-    input { width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line);
-            background: var(--card); color: var(--ink); font: inherit; }
-    .emoji-row { display: flex; gap: 4px; overflow-x: auto; margin: 8px 0 0; }
-    .emoji-row button { min-width: 44px; min-height: 44px; border: 0; background: transparent; font-size: 24px; border-radius: 50%; }
-    .toast { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); background: var(--home); color: var(--chip-ink); max-width: 94%; overflow-wrap: anywhere;
-             padding: 10px 18px; border-radius: 999px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
-    .allhome { color: var(--home); font-weight: 800; }
-    .art { display: block; margin: 0 auto 12px; width: 120px; height: 120px; }
-    .art .dot { transition: transform 0.6s cubic-bezier(.3,1.4,.5,1); }
+    h1, h2, p { margin: 0; overflow-wrap: anywhere; }
+    h1 { font-size: 1.5rem; line-height: 1.18; letter-spacing: -0.015em; }
+    h2 { font-size: 1.0625rem; }
+    .small { font-size: 0.875rem; color: var(--ink2); }
     a { color: var(--accent); }
+    button, a, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    button, .button { font: inherit; cursor: pointer; }
+    button:disabled { cursor: default; }
+    .button { display: block; width: 100%; min-height: 52px; padding: 13px 20px; border: 0; border-radius: 999px; text-align: center;
+              background: var(--accent); color: var(--on-accent); font-weight: 700; overflow-wrap: anywhere; text-decoration: none; }
+    .button.quiet { background: var(--tile); color: var(--ink); }
+    .link { display: flex; align-items: center; justify-content: center; min-height: 44px; font-size: 0.9375rem; font-weight: 600; text-align: center; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    /* A page with one thing to say: opening, no code, out of reach, over. */
+    .scene { display: block; width: 100%; height: auto; border-radius: 24px; background: var(--sky); }
+    .state { text-align: center; }
+    .state h1 { margin: 22px 0 6px; font-size: 1.75rem; }
+    .state p { max-width: 21em; margin: 0 auto 20px; text-wrap: balance; font-size: 1.0625rem; color: var(--ink2); }
+    /* A board that opens quickly never shows, or loads, a picture it would only take away again. The wait ends
+       by itself, so a page whose script is off or refused still says what it is. It is a wait, not a movement. */
+    #intro.opening, #intro.opening:not([hidden]) ~ * { animation: opening 0.01s 1.2s backwards !important; }
+    #intro #lead:empty { display: none; }
+    #readError .button { max-width: 320px; margin: 0 auto 28px; }
+    /* The board is known but out of reach: its name stays first, then the notice. */
+    .brand { order: -2; } #readError.notice ~ #board { order: -1; }
+    #readError.notice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 14px 14px 18px; padding-inline: 18px 14px; }
+    .notice p { flex: 1 1 10em; font-size: 1rem; }
+    #retry { min-width: 7em; } #leave:disabled { opacity: 0.6; }
+    #readError.notice .button { flex: none; width: auto; min-height: 44px; margin: 0; padding: 10px 18px; font-size: 0.9375rem; }
+
+    /* The night: its name, how many are home, when the link ends. */
+    #board { margin: 0 0 18px; }
+    .head { display: flex; align-items: center; gap: 16px; }
+    .words { min-width: 0; }
+    .ring { position: relative; flex: none; width: 76px; height: 76px; color: var(--accent); }
+    .ring svg { display: block; width: 76px; height: 76px; }
+    .ring circle { fill: none; stroke-width: 8; }
+    .ring .track { stroke: var(--tile); }
+    .ring .fill { stroke: currentColor; stroke-linecap: round; }
+    .ring .fill[stroke-dashoffset="213.6"] { visibility: hidden; }
+    #countLine { margin-top: 2px; font-weight: 700; color: var(--accent); }
+    #expires { margin-top: 1px; }
+
+    /* Everyone is home: the picture, the faces on its doorstep, the words. The one movement is the faces landing. */
+    #finish { position: relative; margin-bottom: 40px; }
+    #finish .scene { background: #021a3d; }
+    .faces { position: absolute; left: 0; right: 0; bottom: -26px; display: flex; justify-content: center; }
+    .faces .avatar { width: 52px; height: 52px; font-size: 1.375rem; box-shadow: 0 0 0 3px var(--ground); }
+    .faces .avatar + .avatar { margin-inline-start: -10px; }
+    .faces .plus { background: var(--tile); color: var(--ink); font-size: 1rem; }
+    .all .head { justify-content: center; text-align: center; }
+    .all .ring, .all #expires { display: none; }
+    .all .words { display: flex; flex-direction: column; }
+    .all #countLine { order: -1; margin: 0 0 2px; font-size: 1.875rem; line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; color: var(--ink); }
+    .all h1 { font-size: 1.0625rem; font-weight: 500; letter-spacing: 0; color: var(--ink2); }
+    .fresh .faces .avatar { animation: land 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+    .fresh .faces :nth-child(1) { animation-delay: 0.25s; } .fresh .faces :nth-child(2) { animation-delay: 0.34s; }
+    .fresh .faces :nth-child(3) { animation-delay: 0.43s; } .fresh .faces :nth-child(4) { animation-delay: 0.52s; }
+    .fresh .faces :nth-child(5) { animation-delay: 0.61s; } .fresh .faces :nth-child(6) { animation-delay: 0.7s; }
+
+    /* Join: a name, a tap. */
+    #join { padding: 16px; margin-bottom: 12px; }
+    label { display: block; margin: 0 0 8px; font-weight: 700; }
+    input { display: block; width: 100%; min-height: 52px; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--field);
+            background: var(--ground); color: var(--ink); font: inherit; font-size: 1.125rem; }
+    .emoji-row { display: grid; grid-template-columns: repeat(4, 1fr); margin: 8px 0 12px; }
+    .emoji-row button { min-width: 44px; min-height: 48px; padding: 0; border: 3px solid transparent; border-radius: 17px;
+                        background: var(--tile) padding-box; font-size: 1.5rem; line-height: 1; }
+    .emoji-row button[aria-pressed="true"] { background: var(--soft) padding-box; box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 5px var(--accent); }
+    @media (min-width: 390px) {
+      .emoji-row { grid-template-columns: repeat(8, 1fr); margin-inline: -14.5px; }
+    }
+    #joinButton.empty { background: var(--tile); color: var(--ink); font-weight: 600; }
+    #joinButton:disabled { background: var(--soft); color: var(--accent); }
+    .error { font-size: 0.9375rem; font-weight: 600; text-align: center; }
+    .error:empty { display: none; }
+    #joinError { margin-top: 10px; }
+    #join .fact { margin-top: 12px; text-align: center; text-wrap: balance; }
+    #audience { text-align: center; max-width: 27em; margin: 0 auto 18px; text-wrap: balance; }
+
+    /* One friend, one row: the face with its tick, the name, what they said, when. */
+    ul { list-style: none; margin: 0; padding: 0; }
+    #roster { overflow: hidden; }
+    .person { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; column-gap: 12px;
+              min-height: 62px; padding: 7px 6px 7px 14px; padding-inline: 14px 6px; }
+    .person ~ .person::before { content: ""; position: absolute; top: 0; inset-inline: 70px 0; border-top: 1px solid var(--line); }
+    .person.me { background: var(--soft); }
+    .person.me + .person::before { display: none; }
+    .avatar { position: relative; display: grid; place-content: center; flex: none; width: 44px; height: 44px; border-radius: 50%;
+              color: #ffffff; font-weight: 700; font-size: 1.1875rem; line-height: 1; background-image: linear-gradient(transparent, rgba(0, 0, 0, 0.16)); }
+    .avatar.dark { color: #0c1117; background-image: linear-gradient(rgba(255, 255, 255, 0.2), transparent); }
+    .avatar.emoji { font-size: 1.375rem; }
+    .avatar.home::after { content: "✓"; position: absolute; inset-inline-end: -5px; bottom: -4px; display: grid; place-content: center; width: 20px; height: 20px;
+              border-radius: 50%; border: 2px solid var(--card); background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; line-height: 1; }
+    .me .avatar.home::after { border-color: var(--soft); }
+    .avatar.landed::after { animation: land 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+    .who { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 1px 10px; }
+    .name { font-weight: 600; overflow-wrap: anywhere; line-height: 1.25; }
+    .when { grid-area: 1 / 2; font-size: 0.8125rem; color: var(--ink2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .say { grid-column: 1 / -1; font-size: 0.9375rem; line-height: 1.3; color: var(--ink2); }
+    .sr + .say { grid-area: 1 / 1; }
+    .say.out { color: var(--out); font-weight: 600; }
+    .say.heading_home { color: var(--heading); font-weight: 600; }
+    .more { min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink2); font-size: 1.25rem; line-height: 1; }
+    .more[aria-expanded="true"] { background: var(--tile); color: var(--ink); }
+    .menu { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 14px 12px; padding-inline-start: 70px; }
+    .menu .button { flex: 1 1 auto; width: auto; min-height: 44px; padding: 10px 12px; font-size: 0.875rem; font-weight: 600; }
+
+    /* The check-in bar. It sits at the end of the page and sticks to the bottom edge until then. */
+    #mine { position: sticky; bottom: 0; z-index: 2; margin: auto -16px 0; padding: 18px 16px max(12px, env(safe-area-inset-bottom));
+            background: linear-gradient(transparent, var(--ground) 18px); pointer-events: none; }
+    .bar { padding: 8px; border-radius: 24px; background: var(--card); border: 1px solid var(--line); pointer-events: auto;
+           box-shadow: 0 6px 24px rgba(3, 18, 28, 0.14); }
+    .bar > p { padding: 4px 8px 10px; text-align: center; }
+    .status { display: grid; grid-template-columns: 1fr 1.12fr 1.25fr; gap: 6px; }
+    .status button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 66px; padding: 6px 0;
+                     border: 2px solid transparent; border-radius: 16px; background: var(--tile); color: var(--ink);
+                     font-size: 0.8125rem; line-height: 1.15; letter-spacing: -0.01em; font-weight: 700; }
+    .status .s-home { font-size: 1rem; background: var(--accent); color: var(--on-accent); }
+    .status svg { width: 26px; height: 26px; flex: none; }
+    .status .done, .status [aria-pressed="true"] .glyph { display: none; }
+    .status [aria-pressed="true"] .done { display: block; }
+    .status button[aria-pressed="true"] { background: var(--soft); color: var(--accent); border-color: var(--accent); }
+    .status button:disabled:not([aria-busy="true"]) { opacity: 0.55; }
+    .status [aria-busy="true"] svg { animation: wait 0.9s ease-in-out infinite alternate; }
+    /* Nobody needs the bar once everyone is home. It waits at the end, for a tap that was a mistake. */
+    #board.all ~ #mine { position: static; order: 2; margin: 0 0 8px; padding: 0; background: none; }
+    #board.all ~ #mine .bar { box-shadow: none; }
+
+    #apps { padding: 14px 16px 4px; }
+    #hostNext p { margin: 4px 0 2px; }
+    #hostNext b { color: var(--ink); }
+    .stores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(6.4em, 100%), 1fr)); gap: 0 16px; }
+    /* The note under each name lies on the link, so the whole cell answers a thumb. */
+    .stores a { display: block; padding: 6px 0 1.75rem; font-weight: 600; text-decoration: none; }
+    .stores span { display: block; margin-top: -1.75rem; padding-bottom: 10px; pointer-events: none; }
+    .android .stores > :last-child { order: -1; }
+
+    #leaveBox { margin: 0 auto 4px; max-width: 320px; width: 100%; text-align: center; }
+    summary { display: flex; align-items: center; justify-content: center; min-height: 44px; list-style: none; cursor: pointer; font-size: 0.9375rem; font-weight: 600; color: var(--ink2); }
+    summary::-webkit-details-marker { display: none; }
+    #leaveBox p { margin: 0 0 10px; }
+    #leaveBox .button { margin-bottom: 14px; }
+    footer { padding-bottom: max(20px, env(safe-area-inset-bottom)); text-align: center; }
+    footer a { display: inline-block; padding: 13px 12px; color: var(--ink2); }
+
+    .toast { position: fixed; z-index: 3; left: 16px; right: 16px; top: max(5px, env(safe-area-inset-top)); width: fit-content; max-width: 460px; margin: 0 auto;
+             padding: 9px 18px; border-radius: 20px; font-size: 0.9375rem; line-height: 1.3; background: var(--accent); color: var(--on-accent); font-weight: 700; overflow-wrap: anywhere;
+             box-shadow: 0 8px 24px rgba(3, 18, 28, 0.25); }
     :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .s-home:focus-visible, .more:focus-visible { outline-offset: -5px; outline-color: currentColor; }
     [hidden] { display: none !important; }
-    @media (max-width: 390px) {
-      .card { padding: 14px; }
-      .head, li { gap: 8px; }
-      .avatar { width: 34px; height: 34px; }
-      .menu { padding-left: 0; }
-      .menu .button { padding: 10px; }
+
+    @keyframes opening { from { visibility: hidden; } }
+    @keyframes land { from { opacity: 0; transform: scale(0.2); } }
+    @keyframes wait { from { opacity: 1; } to { opacity: 0.3; } }
+
+    /* The reader's own text is large, or the screen is very narrow: stack what no longer fits side by side. */
+    @media (max-width: 19.5em) {
+      html { scroll-padding-bottom: calc(92px + 4.5rem); }
+      .status { grid-template-columns: 1fr 1fr; }
+      .status .s-home { grid-column: 1 / -1; flex-direction: row; gap: 10px; min-height: 56px; }
+      .who { grid-template-columns: minmax(0, 1fr); }
+      .when { grid-area: auto; }
+      .menu { padding-inline-start: 14px; }
     }
-    @media (max-width: 420px) {
-      #members li:not(.menu) { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 4px 8px; }
-      .avatar, .more { grid-row: span 2; }
-      .more { grid-column: 3; grid-row: 1 / 3; }
-      .chip { grid-column: 2; max-width: none; justify-self: start; }
+    /* A tablet, a laptop or a phone on its side: the night on one side, its names on the other. */
+    @media (min-width: 740px) and (min-width: 40em) {
+      main { display: grid; align-content: start; grid-template-columns: minmax(0, 420px) auto; grid-template-rows: repeat(12, auto) 1fr;
+             justify-content: center; max-width: none; padding-top: 24px; }
+      main > * { grid-column: 1; min-width: 0; }
+      /* With no names to show, the second column closes and the first stands in the middle. */
+      main > #roster { grid-column: 2; grid-row: 2 / span 12; align-self: start; width: min(420px, 45vw); margin-inline-start: 28px; }
+      #mine, #board.all ~ #mine { position: static; order: 0; margin: 0 0 16px; padding: 0; background: none; }
+      .bar { box-shadow: none; }
     }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    /* The words are English even when the page is laid out from the right, so each line keeps its own direction. */
+    [dir="rtl"] :is(h1, h2, p, label, button, a, span, .name, .say, .when) { unicode-bidi: plaintext; }
+    [dir="rtl"] :is(.words, .who, .stores, label), [dir="rtl"] #apps { text-align: right; }
+    [dir="rtl"] .all .words { text-align: center; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
   </style>
 </head>
 <body>
@@ -131,67 +243,61 @@
     <div class="brand" aria-hidden="true">
       <svg viewBox="86 120 852 852"><path fill="none" stroke="currentColor" stroke-width="102" stroke-linecap="round" stroke-linejoin="round" d="M140 924C226 880 320 850 432 850H690C786 850 838 798 838 702V548C838 476 816 434 764 388L600 244C544 195 480 195 424 244L260 388C208 434 186 476 186 548V584C186 664 234 708 306 708H392C470 708 512 664 512 592V556"/><circle cx="512" cy="556" r="106" fill="#ffcb3d"/></svg>HomeSafe
     </div>
-    <section class="card" id="intro">
-      <svg class="art" viewBox="0 0 120 120" aria-hidden="true">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#005482"/><stop offset="1" stop-color="#382e8c"/></linearGradient></defs>
-        <rect width="120" height="120" rx="22" fill="url(#g)"/>
-        <rect x="34" y="52" width="3" height="40" rx="1.5" fill="#fff" opacity=".3"/>
-        <circle cx="35.5" cy="48" r="6" fill="#f2c74d"/>
-        <path d="M78 34 56 52h6v26h32V52h6z" fill="#33ccff"/>
-        <circle class="dot" cx="70" cy="88" r="7" fill="#f2c74d" stroke="#fff" stroke-width="1.5"/>
-        <circle class="dot" cx="80" cy="88" r="7" fill="#5294fa" stroke="#fff" stroke-width="1.5"/>
-        <circle class="dot" cx="90" cy="88" r="7" fill="#946bf2" stroke="#fff" stroke-width="1.5"/>
-      </svg>
+    <section class="state opening" id="intro">
+      <picture id="scene" hidden><source srcset="neighbours-night.jpg" media="(prefers-color-scheme: dark)"><img class="scene" src="neighbours-day.jpg" width="760" height="506" loading="lazy" alt=""></picture>
       <h1 id="title">Everyone home?</h1>
-      <p class="small" id="lead"></p>
-      <noscript>Turn on JavaScript to view this board or message your group directly.</noscript>
+      <p id="lead"></p>
+      <noscript><p>Turn on JavaScript to view this board or message your group directly.</p></noscript>
     </section>
 
-    <section class="card" id="readError" hidden>
-      <p class="small" id="readMessage" role="alert"></p>
+    <section class="state" id="readError" hidden>
+      <p id="readMessage" role="alert"></p>
       <button class="button quiet" id="retry">Try again</button>
     </section>
-    <section class="card" id="board" hidden aria-live="polite">
+    <section id="board" hidden aria-live="polite">
+      <div id="finish" hidden>
+        <img class="scene" src="homecoming.jpg" width="800" height="615" loading="lazy" alt="">
+        <div class="faces" id="faces" aria-hidden="true"></div>
+      </div>
       <div class="head">
         <div class="ring" id="progress" aria-hidden="true">
-          <svg viewBox="0 0 84 84"><circle class="track" cx="42" cy="42" r="36"/><circle class="fill" id="ringFill" cx="42" cy="42" r="36" stroke-dasharray="226.2" stroke-dashoffset="226.2"/></svg>
-          <div class="num"><b id="homeCount">0</b><span id="ofCount">of 0</span></div>
+          <svg viewBox="0 0 76 76"><circle class="track" cx="38" cy="38" r="34"/><circle class="fill" id="ringFill" cx="38" cy="38" r="34" transform="rotate(-90 38 38)" stroke-dasharray="213.6" stroke-dashoffset="213.6"/><path fill="currentColor" d="M38 22.5 21.6 36.4a1.9 1.9 0 0 0 1.2 3.3H26V51a2.6 2.6 0 0 0 2.6 2.6h5.9V43.9h7v9.7h5.9A2.6 2.6 0 0 0 50 51V39.7h3.2a1.9 1.9 0 0 0 1.2-3.3Z"/></svg>
         </div>
-        <div>
+        <div class="words">
           <h1 id="boardTitle"></h1>
-          <p class="small" id="countLine" style="margin:4px 0 0"></p>
-          <p class="small" id="expires" style="margin:2px 0 0"></p>
+          <p id="countLine"></p>
+          <p class="small" id="expires"></p>
         </div>
       </div>
-      <p id="audience" class="small">Anyone with the link sees names, manual updates and optional ETAs. No location tracking.</p>
     </section>
 
-    <section class="card" id="join" hidden>
-      <h2>Join here</h2>
-      <p class="small">No app or account needed. Keep the link private.</p>
-      <label for="name"><b>Your name or emoji</b></label>
-      <input id="name" maxlength="24" autocomplete="nickname" enterkeyhint="go" style="margin-top:8px">
-      <div class="emoji-row" id="emojiRow"></div>
-      <button class="button" id="joinButton" disabled>Join the board</button>
-      <p class="small" id="joinError" role="alert" style="margin:10px 0 0"></p>
-      <a class="button quiet" id="openApp" href="homesafe://everyone-home">Open in HomeSafe</a>
+    <section class="card" id="join" aria-label="Join" hidden>
+      <label for="name">Your name or emoji</label>
+      <input id="name" maxlength="24" autocomplete="nickname" autocapitalize="words" enterkeyhint="go" aria-describedby="joinError">
+      <div class="emoji-row" id="emojiRow" role="group" aria-label="Emoji"></div>
+      <button class="button empty" id="joinButton">Add a name or emoji</button>
+      <p class="error" id="joinError" role="alert"></p>
+      <p class="small fact">No app or account needed. Keep the link private.</p>
+      <a class="link" id="openApp" href="homesafe://everyone-home">Have the app? Open in HomeSafe</a>
     </section>
+    <p id="audience" class="small">Anyone with the link sees names, manual updates and optional ETAs. No&nbsp;location&nbsp;tracking.</p>
 
-    <section class="card" id="mine" hidden>
-      <h2>Update your status</h2>
-      <p class="small" id="sessionNote" hidden>Keep this tab open to update your status.</p>
-      <div class="status" role="group" aria-label="My status">
-        <button class="s-out" data-status="out" aria-pressed="false">✨<br>Out</button>
-        <button class="s-heading_home" data-status="heading_home" aria-pressed="false">🚶<br>Heading home</button>
-        <button class="s-home" data-status="home" aria-pressed="false">🏠<br>I'm home</button>
+    <section id="mine" aria-label="Your check-in" hidden>
+      <div class="bar">
+        <p class="small" id="sessionNote" hidden>Keep this tab open to update your status.</p>
+        <p class="error" id="mineError" role="alert"></p>
+        <div class="status" role="group" aria-label="My status">
+          <button class="s-out" data-status="out" aria-pressed="false"><svg class="glyph" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.7 3.2c.8 4.5 2.5 6.2 7 7-4.5.8-6.2 2.5-7 7-.8-4.5-2.5-6.2-7-7 4.5-.8 6.2-2.5 7-7ZM17.8 13.800c.5 2.5 1.4 3.5 4 4-2.6.5-3.5 1.4-4 4-.5-2.6-1.4-3.5-4-4 2.6-.5 3.5-1.5 4-4Z"/></svg><svg class="done" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.6 12.4 3 3 5.8-6.3" fill="none" stroke="var(--soft)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Out</span></button>
+          <button class="s-heading_home" data-status="heading_home" aria-pressed="false"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14.4" cy="3.9" r="2.1" fill="currentColor" stroke="none"/><path d="M13.2 8.6 11.8 14.200l3.3 2.7.9 4.500M11.8 14.200l-1.3 3.9-2.9 3.300M13.2 8.6 9.7 10.1 8.6 13M13.6 9l1.9 2.8 3.1.7M2.6 9.300h2.900M1.7 13.300h2.9"/></svg><svg class="done" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.6 12.4 3 3 5.8-6.3" fill="none" stroke="var(--soft)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Heading home</span></button>
+          <button class="s-home" data-status="home" aria-pressed="false"><svg class="glyph" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.7 2.4 10.900a1.1 1.1 0 0 0 .7 2H5v6.700a1.5 1.5 0 0 0 1.5 1.500H10v-5.700h4v5.700h3.500a1.5 1.5 0 0 0 1.5-1.500v-6.700h1.900a1.1 1.1 0 0 0 .7-2Z"/></svg><svg class="done" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.6 12.4 3 3 5.8-6.3" fill="none" stroke="var(--soft)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>I'm home</span></button>
+        </div>
       </div>
-      <p class="small" id="mineError" role="alert" style="margin:10px 0 0"></p>
-      <button class="button quiet" id="leave">Leave this night</button>
     </section>
 
-    <section class="card" id="ended" hidden>
-      <h1 id="endTitle">This link is no longer available</h1>
-      <p class="small" id="endDetail" style="margin-top:8px">Ask the host for a new link or message your group.</p>
+    <section class="state" id="ended" hidden>
+      <picture><source srcset="night-out-night.jpg" media="(prefers-color-scheme: dark)"><img class="scene" src="night-out-day.jpg" width="760" height="506" loading="lazy" alt=""></picture>
+      <h1 id="endTitle">This link is closed</h1>
+      <p id="endDetail">The night has ended, or the link is wrong. Someone still out? Message your group, or ask the host for a new link.</p>
     </section>
     <section class="card" id="roster" aria-label="Group updates" aria-live="polite" hidden>
       <ul id="members"></ul>
@@ -203,14 +309,19 @@
         <p class="small">On iPhone or iPad, tap <b>Everyone home?</b> below the destination field and sign in with Apple.</p>
       </div>
       <div class="stores">
-        <div><a class="button quiet" target="_blank" rel="noopener noreferrer" href="https://apps.apple.com/app/id6775227516">App Store</a>
+        <div><a target="_blank" rel="noopener noreferrer" href="https://apps.apple.com/app/id6775227516">App Store</a>
           <span class="small">Host or join</span></div>
-        <div><a class="button quiet" target="_blank" rel="noopener noreferrer" href="https://play.google.com/store/apps/details?id=com.genesiscipher.homesafe">Google Play</a>
+        <div><a target="_blank" rel="noopener noreferrer" href="https://play.google.com/store/apps/details?id=com.genesiscipher.homesafe">Google Play</a>
           <span class="small">Join only</span></div>
       </div>
     </section>
+    <details id="leaveBox" hidden>
+      <summary>Leave this night</summary>
+      <p class="small">Your name comes off the board for everyone.</p>
+      <button class="button quiet" id="leave">Leave</button>
+    </details>
     <footer class="small">
-      <a href="https://genesiscipher-labs.github.io/privacy/">Privacy</a> · <a href="https://genesiscipher-labs.github.io/terms/">Terms</a>
+      <a href="https://genesiscipher-labs.github.io/privacy/">Privacy</a><a href="https://genesiscipher-labs.github.io/terms/">Terms</a>
     </footer>
   </main>
   <div class="toast" id="toast" role="status" hidden></div>
@@ -220,7 +331,8 @@
   var REPORT_TO = "genesiscipherlabs@gmail.com";
   var TINTS = ["#33ccff", "#5294fa", "#946bf2", "#f2c74d", "#6673eb", "#6bd9ff"];
   var EMOJI = ["🌙", "🎉", "🦊", "🐼", "🌻", "⭐️", "🎧", "🍕"];
-  var LABEL = { out: "out", heading_home: "heading home", home: "home ✓" };
+  var LABEL = { out: "Out", heading_home: "Heading home", home: "Home" }; // as in the app's rows
+  var PICTOGRAPH = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
 
   // Pure helpers, shared with the node check in Tools/web/test_home_page.mjs.
   var EH = {
@@ -231,9 +343,14 @@
       for (var i = 0; i < 32; i += 2) { acc = (acc * 31 + parseInt(hex.substr(i, 2), 16)) & 0xFFFF; }
       return acc % TINTS.length;
     },
+    // The first character as she sees it: a flag, a family or "मी" is several code points.
     glyph: function (name) {
-      var first = Array.from ? (Array.from(String(name))[0] || "?") : String(name).charAt(0);
-      return /\p{Extended_Pictographic}/u.test(first) ? first : first.toUpperCase();
+      var text = String(name), first = Array.from(text)[0] || "?";
+      if (typeof Intl !== "undefined" && Intl.Segmenter) {
+        var part = new Intl.Segmenter().segment(text)[Symbol.iterator]().next().value;
+        if (part) first = part.segment;
+      }
+      return PICTOGRAPH.test(first) ? first : first.toUpperCase();
     },
     cleaned: function (raw, limit) {
       var text = String(raw || "").normalize("NFC").trim(), n = Array.from(text).length;
@@ -254,10 +371,21 @@
       if (status === 429) { return "Too many tries. Wait a minute."; }
       return "Can't reach the board right now. Try again in a moment.";
     },
-    // A trip length as the app writes it (formatTripETA): "45 min", "1 h", "1 h 35 min".
-    tripLength: function (minutes) {
-      var total = Math.max(0, Math.floor(minutes)), h = Math.floor(total / 60), m = total % 60;
-      return h === 0 ? total + " min" : h + " h" + (m ? " " + m + " min" : "");
+    // When somebody heading home expects to be in, as the app's estimatedArrival: minutes from their tap, never from now.
+    arrival: function (m) {
+      return m.status === "heading_home" && Number.isInteger(m.etaMinutes) && m.etaMinutes > 0 && m.etaMinutes <= 600 ?
+        Date.parse(m.statusAt) + m.etaMinutes * 60000 : null;
+    },
+    // Her own row first, then the app's order: still out, on the way by arrival, home. Ties keep the order they joined in.
+    order: function (members, mine) {
+      function rank(m) {
+        if (m.memberId === mine) return [0, 0];
+        if (m.status === "heading_home") return [2, EH.arrival(m) || Number.MAX_VALUE];
+        return [m.status === "out" ? 1 : 3, 0];
+      }
+      return members.map(function (m, i) { return { m: m, r: rank(m), i: i }; }).sort(function (a, b) {
+        return a.r[0] - b.r[0] || a.r[1] - b.r[1] || a.i - b.i;
+      }).map(function (x) { return x.m; });
     }
   };
   window.EveryoneHomePage = EH;
@@ -267,10 +395,10 @@
   window.addEventListener("hashchange", function () { window.location.reload(); });
   var joinToken = EH.token(window.location.hash);
   var $ = function (id) { return document.getElementById(id); };
-  var storeKey = null, me = null, board = null, pollTimer = null, opened = null;
+  var storeKey = null, me = null, board = null, behind = false, pollTimer = null, opened = null;
 
   var ended = false, saving = false, reading = false, revision = 0, expiryTimer;
-  var lastRender, temporary;
+  var lastRender, temporary, menuRow;
   var clock = new Intl.DateTimeFormat([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
   function load() {
@@ -318,7 +446,7 @@
     $("toast").hidden = $("readError").hidden = true;
     forget();
     offerHosting(false);
-    ["intro", "board", "roster", "join", "mine"].forEach(function (id) { $(id).hidden = true; });
+    ["intro", "board", "roster", "join", "mine", "leaveBox"].forEach(function (id) { $(id).hidden = true; });
     me = board = lastRender = null;
     $("members").textContent = $("name").value = $("boardTitle").textContent = "";
     $("openApp").href = "homesafe://everyone-home";
@@ -329,16 +457,34 @@
     $("ended").hidden = false;
   }
 
-  function avatar(member) {
-    var span = document.createElement("span"), glyph = EH.glyph(member.displayName);
-    span.className = "avatar" + (/\p{Extended_Pictographic}/u.test(glyph) ? " emoji" : "") +
-      (member.status === "home" ? " home" : "");
-    var tint = EH.tint(member.memberId);
-    span.style.background = TINTS[tint];
-    if (tint === 0 || tint === 3 || tint === 5) span.style.color = "#0c1117"; // the bright tints, as in the app
+  function avatar(member, extra) {
+    var span = document.createElement("span"), glyph = EH.glyph(member.displayName), tint = EH.tint(member.memberId);
+    span.className = "avatar" + (PICTOGRAPH.test(glyph) ? " emoji" : "") +
+      (tint === 0 || tint === 3 || tint === 5 ? " dark" : "") + (extra || ""); // the bright tints take dark ink, as in the app
+    span.style.backgroundColor = TINTS[tint];
     span.textContent = glyph;
     span.setAttribute("aria-hidden", "true");
     return span;
+  }
+
+  function piece(tag, className, text) {
+    var e = document.createElement(tag); e.className = className; e.textContent = text;
+    return e;
+  }
+
+  // The app's picture with everyone on its doorstep: six faces, or five and how many more.
+  function finish(members, all) {
+    $("finish").hidden = !all;
+    if (!all) { $("board").className = ""; return; }
+    var names = JSON.stringify(members.map(function (m) { return [m.memberId, m.displayName]; }));
+    if ($("board").className && finish.names === names) return;
+    $("board").className = $("board").className ? "all" : "all fresh"; // the faces land once
+    finish.names = names;
+    $("toast").hidden = true;
+    var shown = members.length > 6 ? 5 : members.length;
+    $("faces").textContent = "";
+    members.slice(0, shown).forEach(function (m) { $("faces").appendChild(avatar(m)); });
+    if (shown < members.length) $("faces").appendChild(piece("span", "avatar plus", "+" + (members.length - shown)));
   }
 
   function time(iso) { return clock.format(new Date(iso)); }
@@ -374,40 +520,56 @@
     var saved = load(), hidden = Array.isArray(saved.hidden) ? saved.hidden : [];
     if (expired()) { return; }
     // Keep keyboard focus and the live region intact on a quiet poll.
-    var signature = JSON.stringify([next, hidden, opened, me && me.memberId]);
+    // An arrival time can pass with no news from the board.
+    var late = next.members.filter(function (m) { var at = EH.arrival(m); return at && at < Date.now(); }).map(function (m) { return m.memberId; });
+    var signature = JSON.stringify([next, hidden, opened, me && me.memberId, late]);
     if (signature === lastRender) { return; }
     lastRender = signature;
     clearTimeout(expiryTimer);
     expiryTimer = setTimeout(expired, Math.max(0, Date.parse(next.expiresAt) - Date.now()));
     var members = next.members.filter(function (m) { return hidden.indexOf(m.memberId) < 0; });
-    var c = EH.count(members, next.members.length);
+    var c = EH.count(members, next.members.length), before = {};
+    if (previous) previous.members.forEach(function (m) { before[m.memberId] = m.status; });
+    function justHome(m) { return m.status === "home" && before[m.memberId] && before[m.memberId] !== "home"; }
     $("board").hidden = $("progress").hidden = $("countLine").hidden = false;
     $("intro").hidden = true;
     $("roster").hidden = !members.length;
     if (!me) $("join").hidden = false;
     $("boardTitle").textContent = next.title;
-    $("homeCount").textContent = c.home;
-    $("ofCount").textContent = "of " + c.total;
-    $("ringFill").setAttribute("stroke-dashoffset", String(226.2 * (1 - (c.total ? c.home / c.total : 0))));
-    $("countLine").textContent = c.all ? "Everyone's home" : c.home + " of " + c.total + (c.total < next.members.length ? " shown are home" : " home");
-    $("countLine").className = c.all ? "small allhome" : "small";
+    $("ringFill").setAttribute("stroke-dashoffset", String(213.6 * (1 - (c.total ? c.home / c.total : 0))));
+    $("countLine").textContent = c.all ? "Everyone's home" : !next.members.length ? "Waiting for the first name" :
+      c.home + " of " + c.total + (c.total < next.members.length ? " shown are home" : " home");
+    finish(members, c.all);
     $("expires").textContent = "Link ends " + time(next.expiresAt);
+    // Rebuilding the rows must not throw a keyboard back to the top of the page.
+    var held = document.activeElement && document.activeElement.getAttribute("data-member"), holder;
     var list = $("members"); list.textContent = "";
-    members.forEach(function (m) {
-      var li = document.createElement("li");
-      li.appendChild(avatar(m));
-      var who = document.createElement("div"); who.className = "who";
-      var name = document.createElement("b"); name.textContent = m.displayName + (me && me.memberId === m.memberId ? " (you)" : "");
-      var detail = document.createElement("span"); detail.className = "small";
-      detail.textContent = time(m.statusAt) + (m.status === "heading_home" &&
-        Number.isInteger(m.etaMinutes) && m.etaMinutes > 0 && m.etaMinutes <= 600 ? " · about " + EH.tripLength(m.etaMinutes) : "");
-      who.appendChild(name); who.appendChild(detail); li.appendChild(who);
-      var chip = document.createElement("span"); chip.className = "chip " + m.status; chip.textContent = LABEL[m.status] || m.status;
-      li.appendChild(chip);
-      if (!me || me.memberId !== m.memberId) {
+    EH.order(members, me && me.memberId).forEach(function (m) {
+      var li = document.createElement("li"), mine = !!me && me.memberId === m.memberId;
+      li.className = mine ? "person me" : "person";
+      li.appendChild(avatar(m, (m.status === "home" ? " home" : "") + (justHome(m) ? " landed" : "")));
+      // A name that is one emoji is already the face. It is written out only for a screen reader.
+      var faceOnly = EH.glyph(m.displayName) === m.displayName && PICTOGRAPH.test(m.displayName);
+      var who = document.createElement("div"), name = piece("div", faceOnly && !mine ? "sr" : "name", ""), at = EH.arrival(m);
+      who.className = "who";
+      if (faceOnly && mine) { name.textContent = "You"; name.appendChild(piece("bdi", "sr", ", " + m.displayName)); }
+      else { name.appendChild(piece("bdi", "", m.displayName)); if (mine) name.appendChild(piece("span", "", " (you)")); }
+      who.appendChild(name);
+      who.appendChild(piece("div", "say " + m.status, LABEL[m.status] +
+        (at ? " · " + (at < Date.now() ? "ETA\u00A0was\u00A0" : "ETA\u00A0") + time(at) : "")));
+      who.appendChild(piece("div", "when", (at ? "Set " : "") + time(m.statusAt)));
+      li.appendChild(who);
+      if (!mine) {
         var more = document.createElement("button"); more.className = "more"; more.textContent = "⋯";
         more.setAttribute("aria-label", "More for " + m.displayName);
-        more.addEventListener("click", function () { opened = opened === m.memberId ? null : m.memberId; render(board); });
+        more.setAttribute("aria-expanded", String(opened === m.memberId));
+        more.setAttribute("data-member", m.memberId);
+        if (held === m.memberId) holder = more;
+        more.addEventListener("click", function () {
+          opened = opened === m.memberId ? null : m.memberId; render(board);
+          // The last friend's menu must not open behind the check-in bar.
+          if (opened && menuRow.scrollIntoView) menuRow.scrollIntoView({ block: "nearest" });
+        });
         li.appendChild(more);
       }
       list.appendChild(li);
@@ -419,8 +581,10 @@
         report.href = "mailto:" + REPORT_TO + "?subject=" + encodeURIComponent("Everyone home? name report") +
           "&body=" + encodeURIComponent("Please review this name on an Everyone home? board.\nName: " + m.displayName + "\nMember id: " + m.memberId);
         menu.appendChild(hide); menu.appendChild(report); list.appendChild(menu);
+        menuRow = menu;
       }
     });
+    if (holder) holder.focus({ preventScroll: true });
     if (me) {
       var mine = next.members.find(function (m) { return m.memberId === me.memberId; });
       if (!mine) { showEnded("member"); return; }
@@ -428,13 +592,16 @@
       showMine();
       selectStatus(mine.status);
     }
-    if (previous) {
-      var before = {};
-      previous.members.forEach(function (m) { before[m.memberId] = m.status; });
-      var fresh = members.filter(function (m) { return m.status === "home" && before[m.memberId] && before[m.memberId] !== "home" && (!me || m.memberId !== me.memberId); });
-      if (fresh.length) { toast(fresh[0].displayName + " is home ✓"); }
-      if (c.all && !EH.count(previous.members).all) { toast("Everyone's home 🎉"); }
-    }
+    // Once everyone is home the picture says it. A toast would only cover it.
+    var fresh = members.filter(function (m) { return justHome(m) && (!me || m.memberId !== me.memberId); });
+    if (fresh.length && !c.all) { toast(fresh[0].displayName + " is home ✓"); }
+  }
+
+  // Keep the title and personal controls. Group claims are gone until a full read succeeds.
+  function withdraw() {
+    lastRender = null;
+    finish([], false);
+    $("progress").hidden = $("countLine").hidden = $("roster").hidden = true;
   }
 
   function selectStatus(status) {
@@ -447,9 +614,11 @@
     if (expired() || saving || reading || document.visibilityState === "hidden") { return; }
     var current = revision;
     reading = true;
+    $("retry").textContent = "Trying…";
     call("GET", "/v1/nights/board", "X-HomeSafe-Join-Token", joinToken).then(function (next) {
       if (current !== revision || expired()) { return; }
       render(next);
+      behind = false;
       $("readError").hidden = true;
       if (confirmedHome === true && me && next.members.some(function (m) {
         return m.memberId === me.memberId && m.status === "home";
@@ -458,23 +627,35 @@
       if (current !== revision || expired()) { return; }
       if (e.ended) { showEnded(); return; }
       offerHosting(false);
-      // Keep the title and personal controls. Withdraw group claims until a full read succeeds.
-      lastRender = null;
-      $("progress").hidden = $("countLine").hidden = $("roster").hidden = true;
+      withdraw();
+      $("readError").className = board ? "card notice" : "state";
+      if (!board) showIntro();
       if (!toast.personal) $("toast").hidden = true;
       $("lead").textContent = "";
       $("readMessage").textContent = board ? "Offline or out of date. Message your group if needed." : EH.error(0);
       $("readError").hidden = false;
-    }).finally(function () { if (current === revision) { reading = false; } });
+    }).finally(function () { $("retry").textContent = "Try again"; if (current === revision) { reading = false; } });
   }
 
   function setSaving(value) {
     saving = value;
     if (value) { revision++; reading = false; $("toast").hidden = true; offerHosting(false); }
-    Array.prototype.forEach.call(document.querySelectorAll("#join button, #mine button, #name"), function (control) {
+    Array.prototype.forEach.call(document.querySelectorAll("#join button, #mine button, #name, #leave"), function (control) {
       control.disabled = value;
+      if (!value) control.setAttribute("aria-busy", "false");
     });
-    $("joinButton").disabled = value || !EH.cleaned($("name").value);
+    nameChanged();
+  }
+
+  // The button says what is missing, then whose name it will add. It is never a dead grey.
+  function nameChanged() {
+    var typed = $("name").value, name = EH.cleaned(typed), button = $("joinButton");
+    button.className = name ? "button" : "button empty";
+    button.textContent = saving ? "Joining…" : name ? "Join as " + name : String(typed || "").trim() ? "Join the board" : "Add a name or emoji";
+    $("joinError").textContent = "";
+    Array.prototype.forEach.call(document.querySelectorAll("#emojiRow button"), function (b) {
+      b.setAttribute("aria-pressed", String(b.textContent === typed));
+    });
   }
 
   // Keep one set of fixed store links. Only a personal check-in brings them above a long roster.
@@ -485,13 +666,16 @@
     if (show) $("roster").before($("apps")); else $("roster").after($("apps"));
   }
 
-  function showMine() { $("join").hidden = true; $("mine").hidden = false; $("intro").hidden = true; }
+  function showMine() { $("join").hidden = true; $("mine").hidden = $("leaveBox").hidden = false; $("intro").hidden = true; }
 
   function join() {
     if (expired() || saving || me || !board) { return; }
     var name = EH.cleaned($("name").value);
-    if (!name) { $("joinError").textContent = "Use plain text or emoji, no links."; return; }
-    setSaving(true); $("joinError").textContent = "";
+    if (!name) {
+      if (String($("name").value || "").trim()) $("joinError").textContent = "Use plain text or emoji, no links.";
+      $("name").focus(); return;
+    }
+    setSaving(true);
     call("POST", "/v1/nights/members", "X-HomeSafe-Join-Token", joinToken, { displayName: name }).then(function (json) {
       if (expired()) { return; }
       setSaving(false);
@@ -499,13 +683,26 @@
         $("joinError").textContent = EH.error(0); return;
       }
       me = { secret: json.memberSecret, memberId: json.member.memberId, hidden: load().hidden || [] };
-      save(me); showMine(); refresh();
-    }, function (e) { if (e.ended) { showEnded(); } else { $("joinError").textContent = e.userMessage || EH.error(0); setSaving(false); } });
+      save(me); showMine();
+      // Her own row joins the list she was looking at. Without it that list would call her absent, and its finished
+      // night hers. On a full board she took the place of somebody who left, and the list can't say who: the group
+      // waits for the next one. A list withdrawn by a failed read stays withdrawn until then.
+      behind = true;
+      if (board.members.length > 29) withdraw();
+      else {
+        board = Object.assign({}, board, { members: board.members.concat([json.member]) });
+        if (!$("countLine").hidden) render(board);
+      }
+      refresh();
+    }, function (e) { if (e.ended) { showEnded(); } else { setSaving(false); $("joinError").textContent = e.userMessage || EH.error(0); } });
   }
 
   function setStatus(status) {
     if (expired() || saving || !me) { return; }
     setSaving(true);
+    Array.prototype.forEach.call(document.querySelectorAll(".status button"), function (b) {
+      b.setAttribute("aria-busy", String(b.getAttribute("data-status") === status));
+    });
     $("mineError").textContent = "";
     call("PATCH", "/v1/nights/members/me", "X-HomeSafe-Member-Secret", me.secret, { status: status }).then(function (json) {
       if (expired()) { return; }
@@ -513,22 +710,19 @@
       if (!json || !validMember(json.member) || json.member.memberId !== me.memberId || json.member.status !== status) {
         $("mineError").textContent = "Update unconfirmed. Check the board or message your group."; refresh(); return;
       }
-      // A personal acknowledgement cannot refresh other people's ticks after a failed read.
-      if (!$("readError").hidden) {
+      // A personal acknowledgement cannot refresh other people's ticks after a failed read, nor finish a night whose
+      // list was read before she joined it.
+      if (behind || $("countLine").hidden) {
         selectStatus(status);
+        if (status === "home" && $("readError").hidden) offerHosting(true);
         if (status === "home") toast("Home update sent ✓", true);
         refresh(status === "home");
         return;
       }
-      // The post-join read may still be in flight when the first status is sent.
-      if (!board || !board.members.some(function (m) { return m.memberId === me.memberId; })) {
-        refresh();
-      } else {
-        render(Object.assign({}, board, {
-          members: board.members.map(function (m) { return m.memberId === me.memberId ? json.member : m; })
-        }));
-      }
-      if (status === "home" && !expired()) { offerHosting(true); toast("Home update sent ✓", true); }
+      render(Object.assign({}, board, {
+        members: board.members.map(function (m) { return m.memberId === me.memberId ? json.member : m; })
+      }));
+      if (status === "home" && !expired()) { offerHosting(true); if ($("finish").hidden) toast("Home update sent ✓", true); }
     }, failedUpdate);
   }
 
@@ -551,19 +745,22 @@
   function start(digest) {
     if (digest) storeKey = "homesafe.night." + digest;
     $("lead").textContent = "Opening the board…";
+    setTimeout(showIntro, 700);
     $("openApp").href = "homesafe://everyone-home#" + joinToken;
     var stored = load();
     if (typeof stored.memberId === "string" && stored.memberId && validSecret(stored.secret)) me = stored;
     $("retry").addEventListener("click", refresh);
     EMOJI.forEach(function (e) {
       var b = document.createElement("button"); b.type = "button"; b.textContent = e; b.setAttribute("aria-label", e);
-      b.addEventListener("click", function () { $("name").value = e; $("joinButton").disabled = false; });
+      b.addEventListener("click", function () { $("name").value = e; nameChanged(); });
       $("emojiRow").appendChild(b);
     });
-    $("name").addEventListener("input", function () { $("joinButton").disabled = !EH.cleaned($("name").value); });
+    $("name").addEventListener("input", nameChanged);
     $("name").addEventListener("keydown", function (e) { if (e.key === "Enter") { join(); } });
     $("joinButton").addEventListener("click", join);
     $("leave").addEventListener("click", leave);
+    // The second step must not open behind the check-in bar.
+    $("leaveBox").addEventListener("toggle", function () { if (this.open && this.scrollIntoView) this.scrollIntoView({ block: "nearest" }); });
     Array.prototype.forEach.call(document.querySelectorAll(".status button"), function (b) {
       b.addEventListener("click", function () { setStatus(b.getAttribute("data-status")); });
     });
@@ -572,12 +769,20 @@
     pollTimer = setInterval(refresh, 20000);
   }
 
+  // The opening page and its picture. A quick board replaces it before it is ever shown.
+  function showIntro() { $("intro").className = "state"; $("scene").hidden = false; }
+
+  // Her phone's own store comes first.
+  if (typeof navigator !== "undefined" && /Android/.test(navigator.userAgent)) $("apps").className = "card android";
   if (!joinToken) {
-    $("lead").textContent = "Missing invite code. Ask the host for a new link.";
+    showIntro();
+    $("title").textContent = "Part of this link is missing";
+    $("lead").textContent = "Open it again from your chat, or ask the host for a new link.";
     return;
   }
   // An unsupported digest leaves controls in this tab only. Never store the link as a fallback.
   if (typeof fetch !== "function" || typeof AbortController === "undefined") {
+    showIntro();
     $("lead").textContent = "Open the link in a current browser, or check in with your group directly.";
     return;
   }

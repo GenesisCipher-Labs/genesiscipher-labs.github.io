@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#f3f6f8" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#051018" media="(prefers-color-scheme: dark)" />
 <meta name="apple-itunes-app" content="app-id=6775227516" />
 <meta name="robots" content="noindex,nofollow" />
 <meta name="referrer" content="no-referrer" />
+<meta http-equiv="x-dns-prefetch-control" content="off" />
 <title>HomeSafe — live until they arrive</title>
 <!-- What a chat shows under the link: the same words and picture for every trip, so nothing here may name a person, a
      place or a token. No og:url and no canonical link, on purpose. Either would give this page's address without its
@@ -19,182 +23,270 @@
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="HomeSafe on iPhone with a route home on the map: Choose your way home." />
 <meta name="twitter:card" content="summary_large_image" />
-<!-- Leaflet (map), with OpenStreetMap data drawn by MapLibre from OpenFreeMap: no account, key or cookie. -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+<!-- Leaflet (map), with OpenStreetMap data drawn by MapLibre from OpenFreeMap: no account, key or cookie.
+     Nothing here holds the page back: the two style sheets start as `print`, which a browser fetches without waiting
+     for it, and the three scripts are `defer`. The trip's own card needs none of them. Both sheets stand above this
+     page's own rules, so these rules win whenever the sheets land. -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" media="print" onload="this.media='all'"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css"
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css" media="print" onload="this.media='all'"
       integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="" />
 <style>
   :root{
-    --bg:#0b0e17; --card:rgba(20,24,38,.82); --stroke:rgba(255,255,255,.10);
-    --sky:#33ccff; --gold:#ffcb3d; --amber:#ffc24b; --coral:#ff6b6b; --ink:#eef1f8; --muted:#9aa3bd;
+    color-scheme:light dark;
+    --ground:#f3f6f8; --surface:#fff; --ink:#0c141b; --ink2:#475058; --line:rgba(12,20,27,.12);
+    --action:#0066a1; --on-action:#fff; --dot:#0a86d1; --halo:rgba(10,134,209,.24); --gold:#f2c74d; --gold-edge:#8a6410;
+    --map:#eef1f2; --street:#fff; --block:#e4eaee; --lift:0 1px 2px rgba(12,20,27,.10),0 6px 20px rgba(12,20,27,.12);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#051018; --surface:#0c1a25; --ink:#eef3f7; --ink2:#a9b6c0; --line:rgba(238,243,247,.14);
+      --action:#33ccff; --on-action:#03121c; --dot:#33ccff; --halo:rgba(51,204,255,.28); --gold-edge:#f2c74d;
+      --map:#12222f; --street:#183042; --block:#0c1d29; --lift:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.4);
+    }
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  html,body{margin:0;height:100%}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  /* The map and the trip's card share the screen and never overlap, so the middle of the map is the middle of what the
+     watcher sees. On a phone the card is the sheet under the map; on a wide screen it is the column beside it. */
+  body{display:flex;flex-direction:column;background:var(--ground);color:var(--ink);line-height:1.4;
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif}
-  #map{position:fixed;top:0;right:0;bottom:0;left:0}
-  .leaflet-container{background:#45516e;font-family:inherit; /* the map's own ground, so it does not flash */
-    transition:opacity .8s ease}
-  /* The map credit (a licence term: shown in full, never covered) sits below the top bar, on the demo
-     flag's line but at the other edge, so neither the bar's LIVE chip nor the flag can cover it. */
-  .leaflet-top{top:calc(env(safe-area-inset-top) + 52px)}
-  .leaflet-container .leaflet-control-attribution{margin:0 0 0 8px;padding:2px 7px;border-radius:7px;font-size:10px;
-    background:rgba(11,14,23,.72);color:#c3cbe0;max-width:calc(100vw - 104px)}
-  /* Until the first real place there is no map and there are no numbers: a ring where their dot will be, and one line
-     that says what the page is doing. The map is hidden without `display`, because Leaflet measures its box. */
+  .stage{position:relative;flex:1 1 0;min-height:200px;overflow:hidden;z-index:0;background:var(--block)}
+  #map{position:absolute;top:0;right:0;bottom:0;left:0;z-index:0;opacity:0}
+  .mapped #map{opacity:1}
+  .leaflet-container{background:var(--map);font-family:inherit; /* the map's own ground, so it does not flash */
+    transition:opacity .6s ease}
+  /* The map credit (a licence term: always shown in full) has the foot of the map to itself. Its size keeps it
+     on one line; letters made larger by the phone wrap it rather than cut it. The sheet's round corners stand over the map's last 24 px, so it sits above them. */
+  .leaflet-bottom{bottom:24px}
+  .leaflet-container .leaflet-control-attribution{margin:0 0 6px 10px;padding:3px 8px;border-radius:8px;white-space:normal;
+    font-size:11px;font-size:clamp(10.5px,3.1vw,12px);line-height:1.5;background:var(--surface);color:var(--ink2)}
+  .leaflet-container .leaflet-control-attribution a{color:var(--action);text-decoration:underline}
+  @media (max-width:340px){ .leaflet-container .leaflet-control-attribution{margin-left:6px;padding:3px 6px} }
+  /* Until the first real place there is no map and there are no numbers: streets with no names, a ring where their dot
+     will be, the card's shape, and one line that says what the page is doing. The map is hidden without `display`,
+     because Leaflet measures its box. */
   .connecting #map{opacity:0;visibility:hidden}
-  .connecting .dest,.connecting .row,.connecting .nomap,.connecting .ago,.connecting .cardcta{display:none}
-  .connecting .foot{margin:0;justify-content:center;font-size:15px;color:var(--ink)}
-  .beacon{position:fixed;top:50%;left:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;
-    box-shadow:inset 0 0 0 2px rgba(51,204,255,.6),0 0 90px 40px rgba(51,204,255,.12);
-    pointer-events:none;opacity:0;transition:opacity .8s ease}
-  .beacon .puck-ring{display:none}
-  .connecting .beacon{opacity:1}
-  .connecting .beacon .puck-ring{display:block}
-  /* Top brand bar. Parts in a row are set apart by margins: Safari before 14.1 does not know `gap` in a flex row. */
-  .topbar{position:fixed;top:0;left:0;right:0;z-index:710;display:flex;align-items:center;
-    padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;
-    background:linear-gradient(180deg,rgba(11,14,23,.92),rgba(11,14,23,0))}
-  .brand{margin:0 9px;font-weight:800;letter-spacing:.2px;font-size:15px}
-  .live{display:inline-flex;align-items:center;margin-left:auto;font-weight:800;font-size:12px;
-    letter-spacing:.6px;color:var(--sky);text-transform:uppercase}
-  .live .dot{width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--sky);box-shadow:0 0 0 0 rgba(51,204,255,.7);
-    animation:pulse 1.8s infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(51,204,255,.6)}70%{box-shadow:0 0 0 9px rgba(51,204,255,0)}100%{box-shadow:0 0 0 0 rgba(51,204,255,0)}}
-  /* Bottom status card, standing clear of the footer's two lines */
-  .card{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 28px);z-index:600;
-    background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-    border:1px solid var(--stroke);border-radius:22px;padding:16px 18px;
-    box-shadow:0 18px 50px rgba(0,0,0,.45);transition:transform .35s ease,opacity .35s ease}
-  .dest,.row,.cardcta{animation:rise .5s ease}
+  .connecting .dest,.connecting .row,.connecting .nomap,.connecting .ago{display:none}
+  .streets{position:absolute;top:0;left:0;width:100%;height:100%;fill:none;stroke:var(--street);stroke-linecap:round}
+  .beacon{position:absolute;top:50%;left:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;
+    box-shadow:inset 0 0 0 3px var(--dot)}
+  .streets,.beacon{transition:opacity .6s ease}
+  /* The ring goes with the first place read: on streets that are only drawn it would look like where they are. */
+  .mapped .streets,body:not(.connecting) .beacon{opacity:0}
+  .bones{display:none}
+  .connecting .bones{display:block}
+  .bones i{display:block;height:16px;border-radius:8px;background:var(--line)}
+  .bones i:nth-child(1){width:46%}
+  .bones i:nth-child(2){width:64%;height:44px;margin:14px 0 18px;border-radius:14px}
+  .bones i:nth-child(3){height:6px;margin:5px 0 16px}
+  .bones i{animation:breathe 2s ease-in-out infinite alternate}
+  @keyframes breathe{from{opacity:1}to{opacity:.5}}
+  /* The name, over the map's corner. Parts in a row are set apart by margins: Safari before 14.1 does not know `gap` in
+     a flex row. */
+  .topbar,.demoflag{position:fixed;top:calc(env(safe-area-inset-top) + 12px);z-index:710;display:flex;align-items:center;
+    height:40px;border-radius:999px;background:var(--surface);box-shadow:var(--lift)}
+  .topbar{left:16px;padding:0 14px 0 10px}
+  .topbar svg{width:22px;height:22px;flex:none}
+  .topbar circle{fill:var(--gold)}
+  .brand{margin:0;margin-inline-start:8px;font-weight:700;font-size:16px;letter-spacing:-.1px}
+  .demoflag{display:none;right:16px;padding:0 14px;font-size:14px;line-height:40px;font-weight:600}
+  .sample .ago{display:none}
+  [dir=rtl] .topbar{left:auto;right:16px}
+  [dir=rtl] .demoflag{right:auto;left:16px}
+  /* The trip's card */
+  .card,.overlay.quiet{position:relative;z-index:1;flex:none;background:var(--surface);
+    padding:20px 20px calc(env(safe-area-inset-bottom) + 16px)}
+  .card{max-height:60%;overflow:auto;margin-top:-24px;border-radius:24px 24px 0 0;box-shadow:0 -1px 0 var(--line)}
+  .dest,.row{animation:rise .45s ease}
   @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  .dest{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:3px}
-  .dest b{color:var(--ink)}
-  /* The rating keeps a line of its own: beside the time it would jump down whenever the minutes grew wider */
-  .row{display:grid;grid-template-columns:auto 1fr;align-items:baseline;margin-top:6px}
-  .eta{margin-right:14px;font-size:30px;font-weight:850;letter-spacing:-.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .eta small{font-size:14px;font-weight:700;color:var(--muted);margin-left:3px}
+  .dest{font-size:1.0625rem;line-height:1.3;color:var(--ink2);overflow-wrap:anywhere}
+  .dest b{color:var(--ink);font-weight:650}
+  .row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
+  .eta{margin-inline-end:16px;font-size:3rem;line-height:1.15;font-weight:750;letter-spacing:-1.5px;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .eta small{font-size:1.25rem;font-weight:650;letter-spacing:0;margin-inline-start:5px}
+  .due{font-size:1.25rem;font-weight:650;font-variant-numeric:tabular-nums}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .km{font-size:15px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
-  .due{margin-top:4px;font-size:14px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
-  .score{grid-column:1/-1;justify-self:start;margin-top:8px;display:inline-flex;align-items:center;font-weight:800;font-size:13px;
-    padding:7px 12px;border-radius:999px;background:rgba(51,204,255,.16);border:1px solid rgba(51,204,255,.32)}
-  .score span{margin-left:7px}
-  .score .num{font-size:16px;font-variant-numeric:tabular-nums}
-  .nomap{margin-top:8px;font-size:13px;font-weight:600;color:var(--muted)}
-  .foot{margin-top:12px;display:flex;align-items:center;font-size:11.5px;color:var(--muted);font-weight:600}
-  .ago{margin-left:auto;padding-left:8px;font-variant-numeric:tabular-nums}
-  /* Puck */
-  .puck-wrap{position:relative}
-  .puck{width:18px;height:18px;border-radius:50%;background:var(--sky);border:3px solid #fff;
-    box-shadow:0 0 0 6px rgba(51,204,255,.28),0 2px 8px rgba(0,0,0,.5)}
-  .puck-ring{position:absolute;top:-12px;right:-12px;bottom:-12px;left:-12px;border-radius:50%;border:2px solid rgba(51,204,255,.45);
+  /* The way in time: from when they started sharing to when they are due. Their dot, and the gold of the place ahead. */
+  .way{display:flex;align-items:center;flex:0 0 100%;margin:8px 0 12px}
+  .way span{display:block;flex:1;height:6px;border-radius:3px;background:var(--line)}
+  .way i{display:flex;align-items:center;justify-content:flex-end;height:6px;min-width:18px;border-radius:3px;background:var(--dot)}
+  .way i::after{content:"";flex:none;width:18px;height:18px;border-radius:50%;background:var(--dot);border:3px solid #fff;
+    box-shadow:0 0 0 1px var(--line),0 1px 4px rgba(0,0,0,.3)}
+  .way::after{content:"";flex:none;width:18px;height:18px;margin-inline-start:4px;border-radius:50%;background:var(--gold);
+    border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--gold-edge)}
+  .km,.score{font-size:.9375rem;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .score{display:inline-flex;align-items:center}
+  .score .num{margin-inline-start:6px;color:var(--ink);font-weight:650}
+  .nomap{margin-top:8px;font-size:.9375rem;color:var(--ink2)}
+  /* One line says that it is live and how old it is */
+  .foot{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);
+    font-size:.9375rem;font-weight:600}
+  .connecting .foot{margin-top:0;padding-top:0;border:0}
+  .live .dot{display:inline-block;vertical-align:.06em;width:9px;height:9px;margin-inline-end:8px;border-radius:50%;background:var(--dot);position:relative}
+  .live .dot::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;background:var(--dot);
+    animation:pulse 2s infinite ease-out}
+  @keyframes pulse{0%{transform:scale(1);opacity:.6}80%,100%{transform:scale(2.6);opacity:0}}
+  .ago{font-weight:400;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .ago::before{content:"\00a0\00b7  "}
+  .ago:empty::before{content:none}
+  .privacy{margin-top:6px;font-size:.8125rem;line-height:1.45;color:var(--ink2);text-wrap:pretty}
+  /* English sentences keep their own order on a page that is read from the right */
+  [dir=rtl] .eta,[dir=rtl] .due,[dir=rtl] .km,[dir=rtl] .score{direction:ltr}
+  [dir=rtl] .dest,[dir=rtl] .foot,[dir=rtl] .privacy,[dir=rtl] .endsub,[dir=rtl] .endtime{direction:ltr;text-align:right}
+  /* On the map: them, and the place ahead. Each says which it is. */
+  .puck-wrap,.dest-wrap{position:relative;width:22px;height:22px}
+  .puck{width:22px;height:22px;border-radius:50%;background:var(--dot);border:4px solid #fff;
+    box-shadow:0 0 0 7px var(--halo),0 1px 6px rgba(0,0,0,.45)}
+  .puck-ring{position:absolute;top:-12px;right:-12px;bottom:-12px;left:-12px;border-radius:50%;border:2px solid var(--dot);
     animation:ring 2.4s infinite ease-out}
-  @keyframes ring{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.5);opacity:0}}
-  .dest-pin{width:14px;height:14px;border-radius:50% 50% 50% 0;background:var(--gold);transform:rotate(-45deg);
-    border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+  @keyframes ring{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+  .dest-pin{width:22px;height:22px;border-radius:50% 50% 50% 0;background:var(--gold);transform:rotate(-45deg);
+    border:3px solid #fff;box-shadow:0 0 0 1px rgba(60,40,0,.35),0 1px 6px rgba(0,0,0,.45)}
+  .tag{position:absolute;left:50%;top:32px;transform:translateX(-50%);max-width:136px;padding:3px 9px;border-radius:999px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:18px;font-weight:650;
+    background:var(--surface);color:var(--ink);box-shadow:var(--lift)}
+  /* The one further north wears its name above, so two near places never write over each other */
+  .dest-wrap .tag,.north .puck-wrap .tag{top:-34px}
+  .north .dest-wrap .tag{top:34px}
+  .tag .last,#map.quiet .tag .now{display:none}
+  #map.quiet .tag .last{display:inline}
+  .follow{position:absolute;right:12px;bottom:64px;z-index:2;display:none;align-items:center;min-height:44px;padding:0 16px 0 12px;
+    border:0;border-radius:999px;background:var(--action);color:var(--on-action);font-family:inherit;font-size:16px;font-weight:650;
+    box-shadow:var(--lift);cursor:pointer}
+  .follow svg{margin-inline-end:8px}
+  [dir=rtl] .follow{right:auto;left:12px}
   /* End overlay */
-  .overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:700;display:none;overflow:auto;
-    background:rgba(8,11,20,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:700;display:none;overflow:auto;background:var(--ground)}
   .overlay.show{display:flex;animation:fade .4s ease}
   /* Under a full cover the map and the card go too: their last place, and a card that still says they are on the way */
   .overlay.show:not(.quiet) ~ *{visibility:hidden;transition:visibility 0s .4s}
-  /* Quiet: a note under the top bar, with the last place and its time still on the map */
-  .overlay.quiet{top:calc(env(safe-area-inset-top) + 88px);right:12px;bottom:auto;left:12px;overflow:visible;background:none;
-    backdrop-filter:none;-webkit-backdrop-filter:none}
-  .overlay.quiet .endcard{width:100%;max-width:460px;padding:14px 18px;text-align:left;background:var(--card);
-    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-    border:1px solid var(--stroke);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
-  .overlay.quiet .endtitle{font-size:16px;margin-bottom:4px}
-  .overlay.quiet .endsub{font-size:13px}
-  .overlay.quiet .endmark,.card.quiet .row,.card.quiet .due,.card.quiet .cardcta,#map.quiet .puck-ring{display:none}
-  #map.quiet .puck{background:var(--muted);box-shadow:0 0 0 6px rgba(154,163,189,.28),0 2px 8px rgba(0,0,0,.5)}
-  /* On a phone held sideways the note and the card keep to the left, clear of the place in the middle */
-  @media (orientation:landscape) and (max-height:500px){
-    .card,.overlay.quiet{left:calc(env(safe-area-inset-left) + 12px);right:calc(50% + 28px)}
-    .overlay.quiet{top:calc(env(safe-area-inset-top) + 74px)}
-  }
+  /* Quiet: the page's news first, then their last place and its time, in one sheet under the map */
+  .overlay.quiet{top:auto;right:auto;bottom:auto;left:auto;order:1;margin-top:-24px;padding:22px 20px 0;overflow:visible;
+    border-radius:24px 24px 0 0;box-shadow:0 -1px 0 var(--line)}
+  .overlay.quiet ~ .card{order:2;margin-top:0;padding-top:14px;border-radius:0;box-shadow:none}
+  .overlay.quiet .endcard{max-width:none;margin:0;padding:0}
+  .overlay.quiet .endtitle{font-size:1.25rem;margin:0 0 4px}
+  .overlay.quiet .endsub{font-size:.9375rem;margin:0}
+  .overlay.quiet .endact{min-height:44px;margin-top:12px}
+  .overlay.quiet .endmark,.card.quiet .row,.card.quiet .due,#map.quiet .puck-ring{display:none}
+  .card.quiet .foot{margin-top:2px;padding-top:0;border:0}
+  #map.quiet .puck{background:#7b8791;box-shadow:0 0 0 7px rgba(123,135,145,.28),0 1px 6px rgba(0,0,0,.45)}
   @keyframes fade{from{opacity:0}to{opacity:1}}
-  .endcard{margin:auto;text-align:center;padding:34px 30px;max-width:340px}
-  .endmark{width:88px;height:88px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;
-    font-size:44px;background:rgba(51,204,255,.16);border:1px solid rgba(51,204,255,.4)}
-  .endmark span,.endmark.arrived svg{display:none}
-  .endmark.arrived span{display:inline}
-  .endtitle{font-size:24px;font-weight:850;margin-bottom:8px;text-wrap:balance}
-  .endsub{font-size:14.5px;color:var(--muted);line-height:1.45}
-  .privacy{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 2px);z-index:590;
-    text-align:center;font-size:10.5px;color:#dbe4f5;text-shadow:0 1px 3px rgba(11,14,23,.9);pointer-events:none}
-  .demoflag{position:fixed;top:calc(env(safe-area-inset-top) + 52px);right:14px;z-index:710;
-    font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--amber);
-    background:rgba(11,14,23,.72);border:1px solid rgba(255,194,75,.34);padding:4px 9px;border-radius:999px;display:none}
-  /* Install CTA — a tasteful "get the app" affordance. Persistent + subtle on the live card;
-     prominent ONLY on the genuine arrival end-state (never the 'silent'/'closed' worry states —
-     a growth prompt on a fear moment is a dark pattern). */
-  .cardcta{display:flex;align-items:center;justify-content:center;min-height:45px;margin:12px 0 -16px;
-    border-top:1px solid var(--stroke);
-    font-size:12px;font-weight:700;color:var(--sky);text-decoration:none}
-  .cardcta .arrow{margin-left:6px;opacity:.7}
-  .endcta{margin-top:16px;font-size:12.5px;color:var(--muted);line-height:1.45}
-  .getapp{display:inline-flex;align-items:center;margin-top:18px;
-    padding:13px 24px;border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;
-    color:#03111d;background:linear-gradient(135deg,var(--sky),#99e4ff);
-    box-shadow:0 10px 28px rgba(51,204,255,.4)}
-  .getapp .arrow{margin-left:8px;opacity:.65;font-weight:700}
+  .endcard{width:100%;max-width:420px;margin:auto;padding:88px 24px 40px}
+  .endmark{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin-bottom:22px;border-radius:50%;
+    background:var(--surface);color:var(--action);box-shadow:inset 0 0 0 1px var(--line)}
+  .endmark svg{display:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .endmark.incomplete .cut,.endmark.closed .shut,.endmark.unreachable .lost,.endmark.silent .lost{display:block}
+  .endtitle{margin:0 0 10px;font-size:1.75rem;line-height:1.18;font-weight:750;letter-spacing:-.4px;text-wrap:balance}
+  .endsub{font-size:1.0625rem;line-height:1.5;color:var(--ink2);text-wrap:pretty}
+  .endact,.getapp{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:26px;padding:10px 22px;
+    border:0;border-radius:999px;font-family:inherit;font-size:1.0625rem;font-weight:650;line-height:1.25;text-align:center;text-wrap:balance;
+    text-decoration:none;color:var(--on-action);background:var(--action);cursor:pointer}
+  .getapp{padding:10px 12px;font-size:1rem}
+  .getapp .arrow{margin-inline-start:8px}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--action);outline-offset:3px}
+  #map:focus-visible{outline:3px solid var(--action);outline-offset:-4px}
+  /* They arrived: the lights come on. The picture starts in the dark and the dark lifts, once. */
+  .endmark.arrived{display:none}
+  .endpicture,.endtime{display:none}
+  .endmark.arrived ~ .endpicture{display:block;position:relative;margin:0 0 26px;overflow:hidden;border-radius:24px;background:#01102e}
+  .endpicture img{display:block;width:100%;height:auto}
+  .endmark.arrived ~ .endpicture::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:#01102e;opacity:0;
+    animation:lights 1.8s ease-in-out}
+  @keyframes lights{0%,15%{opacity:.86}100%{opacity:0}}
+  .endmark.arrived ~ .endtitle{font-size:2.25rem;margin-bottom:4px;animation:rise .6s ease .5s both}
+  .endmark.arrived ~ .endtime{font-size:1.25rem;font-weight:650;margin-bottom:10px}
+  /* Without the map library there is no map at all: the card has the page to itself */
+  .mapless .stage{display:none}
+  .mapless .card{margin-top:76px;border-radius:24px}
+  /* A wide screen, or a phone held sideways: the card in a column of its own, the map beside it */
+  @media (min-width:600px) and (orientation:portrait){
+    .card,.overlay.quiet,.overlay.quiet ~ .card{width:560px;align-self:center;margin:16px 0 max(16px,env(safe-area-inset-bottom));
+      padding:24px;border-radius:24px;box-shadow:0 0 0 1px var(--line)}
+    .overlay.quiet{margin-bottom:0}
+    .leaflet-bottom{bottom:4px}
+    .follow{bottom:44px}
+  }
+  @media (min-width:720px) and (orientation:landscape),(orientation:landscape) and (max-height:500px){
+    body{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);grid-template-rows:auto auto 1fr;
+      padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px)}
+    .stage{grid-column:2;grid-row:1 / 4;margin-inline-start:16px;border-radius:24px}
+    .card,.overlay.quiet{grid-column:1;padding:24px;border-radius:24px;margin-top:64px;box-shadow:0 0 0 1px var(--line)}
+    .card{grid-row:1;align-self:start;max-height:none}
+    .overlay.quiet{grid-row:1}
+    .overlay.quiet ~ .card{grid-row:2;margin-top:12px;padding:20px 24px;border-radius:24px;box-shadow:0 0 0 1px var(--line)}
+    .leaflet-bottom{bottom:4px}
+    .follow{bottom:44px}
+    .topbar{background:none;box-shadow:none;top:calc(env(safe-area-inset-top) + 20px)}
+  }
   @media (prefers-reduced-motion:reduce){
-    .live .dot,.puck-ring,.dest,.row,.cardcta,.overlay.show{animation:none}
-    .leaflet-container,.beacon,.card{transition:none}
+    .live .dot::after,.puck-ring,.dest,.row,.bones i,.overlay.show,.endmark.arrived ~ .endpicture::after,.endmark.arrived ~ .endtitle{animation:none}
+    .leaflet-container,.streets,.beacon{transition:none}
   }
 </style>
+<noscript><style>.connecting .bones,.connecting .foot,.beacon{display:none}</style></noscript>
 </head>
 <body class="connecting">
   <div class="topbar">
-    <svg width="22" height="22" viewBox="86 120 852 852" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="102" stroke-linecap="round" stroke-linejoin="round" d="M140 924C226 880 320 850 432 850H690C786 850 838 798 838 702V548C838 476 816 434 764 388L600 244C544 195 480 195 424 244L260 388C208 434 186 476 186 548V584C186 664 234 708 306 708H392C470 708 512 664 512 592V556"/><circle cx="512" cy="556" r="106" fill="#ffcb3d"/></svg>
+    <svg viewBox="86 120 852 852" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="102" stroke-linecap="round" stroke-linejoin="round" d="M140 924C226 880 320 850 432 850H690C786 850 838 798 838 702V548C838 476 816 434 764 388L600 244C544 195 480 195 424 244L260 388C208 434 186 476 186 548V584C186 664 234 708 306 708H392C470 708 512 664 512 592V556"/><circle cx="512" cy="556" r="106"/></svg>
     <h1 class="brand">HomeSafe</h1>
-    <span class="live" id="liveBadge" style="display:none"><span class="dot"></span>Live</span>
   </div>
-  <div class="demoflag" id="demoFlag">Demo</div>
+  <div class="demoflag" id="demoFlag">Sample trip</div>
 
   <div class="overlay" id="overlay" role="alert">
     <div class="endcard">
-      <div class="endmark" id="endMark" aria-hidden="true"><svg width="42" height="42" viewBox="0 0 24 24"><path fill="#33ccff" d="M12 1.8 20.4 5v6.4c0 5-3.4 9-8.4 10.8-5-1.8-8.4-5.8-8.4-10.8V5z"/></svg><span>💙</span></div>
+      <div class="endmark" id="endMark" aria-hidden="true">
+        <svg class="cut" width="30" height="30" viewBox="0 0 24 24"><path d="M9.5 14.5l-2 2a3.5 3.5 0 0 1-5-5l3-3a3.5 3.5 0 0 1 5 0M14.5 9.5l2-2a3.5 3.5 0 0 1 5 5l-3 3a3.5 3.5 0 0 1-5 0M8 3v2M3 5.5l1.5 1.2M16 21v-2M21 18.5l-1.5-1.2"/></svg>
+        <svg class="shut" width="30" height="30" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
+        <svg class="lost" width="30" height="30" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20.5 3.500v4h-4"/></svg>
+      </div>
+      <!-- The app's own arrival picture. Fetched when they are nearly there, or when it is shown. -->
+      <picture class="endpicture"><source media="(prefers-color-scheme: light)" srcset="arrived-day.jpg" width="900" height="600" /><img id="endPicture" src="arrived-night.jpg" width="900" height="900" alt="" loading="lazy" onerror="this.parentNode.style.display='none'" /></picture>
       <div class="endtitle" id="endTitle">They arrived</div>
+      <div class="endtime" id="endTime"></div>
       <div class="endsub" id="endSub">The live link has closed — thanks for keeping watch.</div>
-      <div class="endcta" id="endCta" style="display:none">Plan safer trips and keep your people updated, too.</div>
-      <a class="getapp" id="getApp" href="https://genesiscipher-labs.github.io/get/" target="_blank" rel="noopener" style="display:none">Get HomeSafe <span class="arrow" aria-hidden="true">↗</span></a>
+      <button class="endact" id="endAct" type="button" style="display:none">Try again</button>
+      <!-- The way to the app stands ONLY on the genuine arrival, never on the 'silent' or 'closed' worry states: a growth
+           prompt on a fear moment is a dark pattern. Nor on the live card, whose one job is the trip. -->
+      <a class="getapp" id="getApp" href="https://genesiscipher-labs.github.io/get/" target="_blank" rel="noopener" style="display:none"><span>Get HomeSafe for your own way home <span class="arrow" aria-hidden="true">↗</span></span></a>
     </div>
   </div>
 
-  <div id="map"></div>
-  <div class="beacon" aria-hidden="true"><div class="puck-ring"></div></div>
+  <div class="stage">
+    <svg class="streets" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path stroke-width="13" d="M-20 352C90 330 150 300 200 280S330 214 430 196M128-20C140 90 176 190 200 280S236 450 262 590"/><path stroke-width="6" d="M-20 120L150 92 430 40M-20 236L172 184 430 118M-20 470L232 404 430 356M40-20L96 322 128 590M250-20L300 226 372 590M352-20L430 300M-20 404L60 590"/></svg>
+    <div class="beacon" aria-hidden="true"><div class="puck-ring"></div></div>
+    <div id="map"></div>
+    <button class="follow" id="followBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Back to them</button>
+  </div>
 
   <div class="card" id="card">
+    <noscript>This page needs JavaScript to follow their trip. Open the link in your phone’s own browser. If you can’t reach them and you’re worried, give them a call.</noscript>
+    <div class="bones" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="dest"><span id="leadWords">On the way to</span> <b id="destName">…</b></div>
     <div class="row">
       <div class="eta"><span aria-hidden="true"><span id="etaMin">—</span><small id="etaUnit">min</small></span><span class="sr" id="etaSpoken">Time remaining unavailable</span></div>
+      <div class="due" id="dueLine" style="display:none"></div>
+      <div class="way" id="way" style="display:none" aria-hidden="true"><span><i id="wayDone"></i></span></div>
       <div class="km"><span id="distLead"></span><span id="distKm">—</span> <span id="distUnit">km</span> <span id="distTail">left</span></div>
-      <div class="score" id="scoreChip" style="display:none" title="HomeSafe safety rating — a rating from available signals, not a guarantee">
-        <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#33ccff" d="M12 1.8 20.4 5v6.4c0 5-3.4 9-8.4 10.8-5-1.8-8.4-5.8-8.4-10.8V5z"/></svg><span>Route rating</span> <span class="num" id="score"></span>
-      </div>
+      <div class="score" id="scoreChip" style="display:none" title="HomeSafe safety rating — a rating from available signals, not a guarantee"><span>Route rating</span> <span class="num" id="score"></span></div>
     </div>
-    <div class="due" id="dueLine" style="display:none"></div>
     <div class="nomap" id="noMap" style="display:none">The map can’t load right now.</div>
-    <div class="foot">
-      <span id="modeLine" role="status">Connecting to their trip…</span>
-      <span class="ago" id="ago"></span>
-    </div>
-    <a class="cardcta" href="https://genesiscipher-labs.github.io/get/" target="_blank" rel="noopener">Get HomeSafe for your own way home <span class="arrow" aria-hidden="true">↗</span></a>
+    <div class="foot live"><span class="dot" id="liveBadge" style="display:none"></span><span id="modeLine" role="status">Connecting to their trip…</span><span class="ago" id="ago"></span></div>
+    <div class="privacy">Shared just for this journey — the link closes when they arrive, or sooner if sharing stops.</div>
   </div>
 
-  <div class="privacy">Shared just for this journey — the link closes when they arrive, or sooner if sharing stops.</div>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"
-          integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin=""></script>
-  <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"
-          integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin=""></script>
-  <!-- CloudKit JS — only used in LIVE mode to read the public token-keyed record. Demo mode needs nothing. -->
+  <!-- CloudKit JS: reads the public token-keyed record in LIVE mode. It comes first and alone, because the trip's card
+       waits for nothing else. Demo mode needs nothing. -->
   <script src="https://cdn.apple-cloudkit.com/ck/2/cloudkit.js"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script defer src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"
+          integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin=""></script>
+  <script defer src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"
+          integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin=""></script>
   <script>
   // ─────────────────────────────────────────────────────────────────────────────
   // FOUNDER CONFIG — fill these two in to go live (see ../docs/GuardianLiveLink.md).
@@ -217,37 +309,110 @@
     staleSeconds: 180             // no fresh update for this long → treat the trip as ended
   };
 
-  // ── Map setup (Leaflet + OSM, dark-tuned) ──
-  // It has no view yet: the first real place opens it, so the page never shows a city they are not in. When the map
-  // library did not load there is no map, and the card follows the trip without one.
-  const map = typeof L === 'undefined' ? null : L.map('map', { zoomControl:false, attributionControl:false, maxZoom:19 });
-  if(map) L.control.attribution({prefix:false, position:'topleft'})
-    .addAttribution('OpenFreeMap © OpenMapTiles Data from OpenStreetMap').addTo(map);
-  else sayNoMap();
-
-  const puckIcon = map && L.divIcon({className:'', html:'<div class="puck-wrap"><div class="puck-ring"></div><div class="puck"></div></div>', iconSize:[18,18], iconAnchor:[9,9]});
-  const destIcon = map && L.divIcon({className:'', html:'<div class="dest-pin"></div>', iconSize:[14,14], iconAnchor:[7,14]});
-  let puck=null, destMarker=null, trail=null, lastUpdateMs=null, sharingEndsMs=0;
+  // ── Map setup (Leaflet, with OpenFreeMap's streets in the phone's own light or dark) ──
+  // The map library is large and comes after the trip: `startMap` runs once it is here, and draws the latest place the
+  // page has read by then. The map has no view yet: the first real place opens it, so the page never shows a city they
+  // are not in. When the map library did not load there is no map, and the card follows the trip without one.
+  let map=null, puckIcon=null, puck=null, destMarker=null, destTag=null, trail=null, lastTrip=null, noLibrary=false;
+  let lastUpdateMs=null, sharingEndsMs=0, readStampMs=null, followsRecord=false;
   // The styles above still what they move for a visitor who asked for less motion. The map glides by script, so the
   // script has to ask as well.
   const lessMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lightPhone = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-color-scheme: light)') : {matches:false};
+  // OpenFreeMap's two plain styles in this page's own ground: the app's night, or its day. Each row is a layer's name and
+  // its colour. A layer that is renamed one day keeps the colour it came with.
+  const NIGHT=[[/^(background|road_area_pier|road_pier)$/,'#12222f'],[/^water$|^waterway/,'#0a3550'],[/^building/,'#182c3b'],
+    [/wood|park$|residential/,'#142b2f'],[/casing/,'#0b1822'],[/^highway_motorway|^tunnel_motorway/,'#4b6c86'],[/^highway_major/,'#3d5a71'],
+    [/^highway_(minor|path)|^aeroway/,'#273e50'],[/^railway.*dashline/,'#12222f'],[/^railway/,'#314a5d'],[/^(highway_name|highway_ref)/,'#a3b6c4','#0e1c28'],
+    [/^place_(city|town|other)/,'#dbe5ec','#0e1c28'],[/^place/,'#8fc3dd','#0e1c28'],[/^water_name/,'#7fb0cc','#0a3550']];
+  const DAY=[[/^background$/,'#eef1f2'],[/^water$|^waterway$/,'#b9d9ea'],[/park$|wood/,'#d8e8d5'],[/^building/,'#e3e8ea'],[/^landuse_residential/,'#e9edee'],
+    [/^place/,'#33424d','#fff'],[/^highway.name/,'#56646e','#fff']];
+  function paintStreets(gl){
+    gl.getStyle().layers.forEach(layer=>{
+      const row=(lightPhone.matches ? DAY : NIGHT).find(each=>each[0].test(layer.id));
+      if(!row) return;
+      try{
+        gl.setPaintProperty(layer.id, layer.type==='symbol' ? 'text-color' : layer.type+'-color', row[1]);
+        if(layer.type==='symbol') gl.setPaintProperty(layer.id, 'text-halo-color', row[2]);
+      }catch(e){}
+    });
+  }
+  function streetStyle(){ return 'https://tiles.openfreemap.org/styles/' + (lightPhone.matches ? 'positron' : 'fiord'); }
+
+  function startMap(){
+    if(typeof L === 'undefined'){
+      noLibrary=true;
+      sayNoMap();
+      document.body.classList.add('mapless');
+      setQuiet(false);   // "last seen here" needs a map to point at
+      return;
+    }
+    map = L.map('map', { zoomControl:false, attributionControl:false, maxZoom:19, zoomSnap:0.25 });
+    L.control.attribution({prefix:false, position:'bottomleft'})
+      .addAttribution(
+        '<a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> © ' +
+        '<a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> Data from ' +
+        '<a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
+      ).addTo(map);
+    puckIcon = L.divIcon({className:'', html:'<div class="puck-wrap"><div class="puck-ring"></div><div class="puck"></div><div class="tag"><span class="now">Here now</span><span class="last">Last seen here</span></div></div>', iconSize:[22,22], iconAnchor:[11,11]});
+    // A hand on the map takes it: from then on it stays where the watcher put it, until they ask for it back.
+    // Leaflet makes its own double tap on a touch screen, so that one is heard from the map and not from the page.
+    map.on('dragstart', letGo);
+    map.on('dblclick', letGo);
+    const box=document.getElementById('map');
+    box.addEventListener('wheel', letGo, {passive:true});
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', 'Map');
+    box.addEventListener('keydown', e=>{ if(/^Arrow|^[-+=_]$/.test(e.key)) letGo(); });   // not Tab, which only passes by
+    box.addEventListener('touchstart', e=>{ if(e.touches.length>1) letGo(); }, {passive:true});
+    // The card grows and shrinks beside the map, and the map has to know its own size.
+    if(typeof ResizeObserver !== 'undefined') new ResizeObserver(()=>{ map.invalidateSize({animate:false}); if(puck) drawPlaces(lastTrip, true); }).observe(box);
+    if(lastTrip) drawPlaces(lastTrip);
+  }
+
+  // ── Following: the map keeps them in view until the watcher moves it, and again once they ask ──
+  let following=true;
+  function letGo(){
+    if(!puck || !following) return;
+    following=false;
+    document.getElementById('followBtn').style.display='flex';
+  }
+  function followAgain(){
+    following=true;
+    document.getElementById('followBtn').style.display='none';
+    drawPlaces(lastTrip, true);
+  }
+  document.getElementById('followBtn').onclick = followAgain;
 
   function sayNoMap(){ document.getElementById('noMap').style.display=''; }
-  function openMap(ll){
-    map.setView(ll, 15);
+  // How near the map stands when it shows only them: their streets, or the towns around a train.
+  function closeUp(){ return legWord === null ? 15 : 12; }
+  // Room for the name at the top, for the credit at the foot, and for what each end is called. On a map that large text
+  // has made short the top gives way first, or the two ends would shrink into one another.
+  function room(){ return [72, Math.max(76, Math.min(116, map.getSize().y-204)), 72, 94]; }
+  function frame(glide){
+    const r=room();
+    return { paddingTopLeft:[r[0],r[1]], paddingBottomRight:[r[2],r[3]], maxZoom:16.5, animate:glide && !lessMotion };
+  }
+  function openMap(ll, ends){
+    if(ends) map.fitBounds(ends, frame(false));
+    else map.setView(ll, closeUp());
     // A browser without WebGL draws no streets, and neither does one that can't reach the street data. The marker and
     // the card still say where the trip is, and the card says why the rest is blank.
     let streets=null;
     try{
-      streets=L.maplibreGL({ style:'https://tiles.openfreemap.org/styles/fiord', attributionControl:{ customAttribution:'' } });
+      streets=L.maplibreGL({ style:streetStyle(), attributionControl:{ customAttribution:'' } });
       streets.addTo(map);
       const gl=streets.getMaplibreMap();
       gl.on('error', ()=>{ if(!gl.getStyle()) sayNoMap(); });
+      gl.on('style.load', ()=>paintStreets(gl));
+      if(lightPhone.addEventListener) lightPhone.addEventListener('change', ()=>gl.setStyle(streetStyle()));
     }catch(e){
       // Leaflet signs a layer up for the map's moves before it draws, so every later move would throw as well.
       if(streets) map.off(streets.getEvents(), streets);
       sayNoMap();
     }
+    document.body.classList.add('mapped');
   }
   // Writes a line only when its words change, so a screen reader hears it once and not at every poll.
   function say(id, words){
@@ -271,7 +436,9 @@
   }
   function distanceText(km, unit){
     if (km == null) return "—";
-    return (unit === "mi" ? km * 0.621371 : km).toFixed(1);
+    // A decimal up to ten, whole numbers from there: "about 212.0 km" claims a precision nobody has.
+    var near = (unit === "mi" ? km * 0.621371 : km).toFixed(1);
+    return Number(near) >= 10 ? String(Math.round(near)) : near;
   }
   const distUnit = distanceUnit(watcherRegion());
   document.getElementById("distUnit").textContent = distUnit;
@@ -286,9 +453,9 @@
 
   // ── A leg between cities: the record's own `transportSymbol` says she is on a bus, coach or train
   // (hs-intercity2 IC2-2). Only those two glyphs make a leg; every other trip keeps today's words. There
-  // are no timetables, so nothing here says on time, late or delayed: "Due about" is her phone's estimate
-  // read in the watcher's own clock. Written with double quotes so TrackPageIntercityTests can lift
-  // these bodies out and evaluate them.
+  // are no timetables, so nothing here says on time, late or delayed. "Due about", on every trip, is her phone's
+  // estimate of the minutes left, counted from the moment it was written, read in the watcher's own
+  // clock. Written with double quotes so TrackPageIntercityTests can lift these bodies out and evaluate them.
   function carrierWord(symbol, region){
     if (symbol === "tram.fill") return "train";
     if (symbol === "bus.fill") return (region === "GB" || region === "AU") ? "coach" : "bus";
@@ -345,27 +512,48 @@
       + "If you can’t reach them and you’re worried, give them a call.";
   }
 
-  // Where they are and where they are going, on the map.
-  function drawPlaces(s){
-    const ll=[s.lat,s.lng];
-    if(!puck){ openMap(ll); puck=L.marker(ll,{icon:puckIcon,zIndexOffset:1000}).addTo(map); }
+  // How much of the way lies behind them, from 0 to 1, or null when that is unknown. In time, not in distance: the
+  // record knows when sharing began and how long is left, and holds no whole distance. A longer wait moves it back.
+  function wayBehind(sinceMs, atMs, minutes){
+    if (typeof sinceMs !== "number" || typeof atMs !== "number" || typeof minutes !== "number") return null;
+    var behind = atMs - sinceMs, ahead = Math.max(0, minutes) * 60000;
+    return behind >= 0 && behind + ahead > 0 ? behind / (behind + ahead) : null;
+  }
+
+  // Where they are and, when the record says, where they are going, on the map.
+  function drawPlaces(s, again){
+    const ll=[s.lat,s.lng], goal=(s.destLat!=null && s.destLng!=null) ? [s.destLat,s.destLng] : null;
+    const ends=goal && L.latLngBounds([ll,goal]);
+    if(!puck){ openMap(ll, ends); puck=L.marker(ll,{icon:puckIcon,zIndexOffset:1000,keyboard:false}).addTo(map); }
     else puck.setLatLng(ll);
-    if(s.destLat!=null && s.destLng!=null){
-      const destination=[s.destLat,s.destLng];
-      if(!destMarker) destMarker=L.marker(destination,{icon:destIcon}).addTo(map);
-      else destMarker.setLatLng(destination);
+    if(goal){
+      if(!destMarker){
+        // The name is their own words: it goes in as text, never as markup.
+        const pin=document.createElement('div');
+        pin.className='dest-wrap';
+        pin.innerHTML='<div class="dest-pin"></div><div class="tag"></div>';
+        destTag=pin.lastChild;
+        destMarker=L.marker(goal,{icon:L.divIcon({className:'',html:pin,iconSize:[22,22],iconAnchor:[11,26]}),keyboard:false}).addTo(map);
+      }else destMarker.setLatLng(goal);
+      destTag.textContent = s.dest || 'Destination';
+      document.getElementById('map').classList[s.lat>s.destLat ? 'add' : 'remove']('north');
     }else if(destMarker){
       destMarker.remove();
       destMarker=null;
     }
-    // Re-centre only once they have moved on the screen: a map that is moved on every update never
-    // rests long enough to draw its streets.
-    if(map.getZoom()<15 || map.latLngToContainerPoint(ll).distanceTo(map.getSize().divideBy(2))>24)
-      map.setView(ll, Math.max(map.getZoom(),15), {animate:!lessMotion});
+    if(!following) return;
+    // The map moves only when it has to: a map that is moved on every update never rests long enough to draw its streets.
+    if(ends){
+      // Both ends stay on the screen. It moves once they near its edge, or once it can come clearly closer.
+      const at=map.latLngToContainerPoint(ll), size=map.getSize();
+      const lost=at.x<24 || at.y<64 || at.x>size.x-24 || at.y>size.y-72;
+      const nearer=Math.min(16.5, map.getBoundsZoom(ends, false, L.point(room()[0]+room()[2], room()[1]+room()[3])));
+      if(again || lost || nearer>=map.getZoom()+0.75) map.fitBounds(ends, frame(true));
+    }else if(again || map.getZoom()<closeUp() || map.latLngToContainerPoint(ll).distanceTo(map.getSize().divideBy(2))>24)
+      map.setView(ll, Math.max(map.getZoom(),closeUp()), {animate:!lessMotion});
   }
 
-  function render(s){ // s: {lat,lng,course,etaMin,distKm,score,dest,transport}
-    if(map) drawPlaces(s);
+  function render(s){ // s: {lat,lng,course,etaMin,distKm,score,dest,transport,at,since}
     legWord = carrierWord(s.transport, watcherRegion());
     document.getElementById('leadWords').textContent = leadWords(legWord);
     document.getElementById('destName').textContent = s.dest || 'their destination';
@@ -379,9 +567,15 @@
     // On a leg the distance is a straight line, so it reads "about … away", never "… left".
     document.getElementById('distLead').textContent = (legWord === null ? '' : 'about ');
     document.getElementById('distTail').textContent = (legWord === null ? 'left' : 'away');
-    const due = (legWord === null ? null : clockAfter(s.at, s.etaMin, Date.now()));
+    const at = (typeof s.at === 'number' && isFinite(s.at)) ? s.at : Date.now();
+    const due = clockAfter(at, s.etaMin, Date.now());
     document.getElementById('dueLine').style.display = (due === null ? 'none' : '');
     document.getElementById('dueLine').textContent = (due === null ? '' : 'Due about ' + due);
+    const behind = wayBehind(s.since, at, s.etaMin);
+    document.getElementById('way').style.display = (behind === null ? 'none' : '');
+    if(behind !== null) document.getElementById('wayDone').style.width = Math.round(Math.min(.97, behind)*1000)/10 + '%';
+    // They are nearly there: the arrival's picture is fetched now, so that the moment does not wait for it.
+    if(typeof s.etaMin === 'number' && s.etaMin <= 5) document.getElementById('endPicture').loading = 'eager';
     const scoreText = scoreChipText(s.score);
     document.getElementById('scoreChip').style.display = (scoreText === null ? 'none' : '');
     document.getElementById('score').textContent = (scoreText === null ? '' : scoreText);
@@ -390,11 +584,12 @@
     // pin, the ETA and the km-left could be nearly three minutes old. A watcher was shown a stale
     // position labelled current, then the page jumped straight to "No updates for a few minutes"
     // with none of the staleness he could have watched building. `s.at` is the record's own
-    // `modified` timestamp; the demo path passes nothing and keeps browser time, which is correct
-    // there because the scripted trip IS being generated now.
-    lastUpdateMs = (typeof s.at === 'number' && isFinite(s.at)) ? s.at : Date.now();
+    // `modified` timestamp; the sample trip passes its own scripted clock, and shows no age at all.
+    lastUpdateMs = at;
     showAge();
     document.body.classList.remove('connecting');
+    lastTrip = s;
+    if(map) drawPlaces(s);
   }
 
   // THREE end states, and ONLY the arrival tombstone may claim the green one.
@@ -427,6 +622,7 @@
     ['overlay','card','map'].forEach(function(id){
       document.getElementById(id).classList[on ? 'add' : 'remove']('quiet');
     });
+    showAge();
     if(on) say('modeLine', 'Last seen here at ' + clockAfter(lastUpdateMs, 0, Date.now()));
   }
 
@@ -468,25 +664,54 @@
       // must not borrow 'closed' (which says the trip has ended or sharing has stopped) and obviously not
       // 'arrived'. It exists because the failure path used to render a scripted demo instead.
       title = 'Can’t follow this link right now';
-      sub = 'We couldn’t open the live view — that’s a problem on this page, not a signal about their trip. Reload in a moment, and if you can’t reach them and you’re worried, give them a call.';
+      sub = 'We couldn’t open the live view — that’s a problem on this page, not a signal about their trip. If you can’t reach them and you’re worried, give them a call.';
     } else {
       title = 'The live link has closed';
       sub = 'The trip has ended, or sharing has stopped. If you can’t reach them and you’re worried, give them a call.';
     }
-    // The heart belongs to an arrival. Every other state shows HomeSafe's own shield: the emoji is red on an iPhone.
-    document.getElementById('endMark').className = state === 'arrived' ? 'endmark arrived' : 'endmark';
+    // Each state has its own sign, and the arrival has the picture of the lit house.
+    document.getElementById('endMark').className = 'endmark ' + state;
     say('endTitle', title);
     say('endSub', sub);
     nameTab(title);
+    // The tombstone is written as they arrive, so its stamp is the time of arrival, give or take the write.
+    var arrivedAt = state === 'arrived' ? clockAfter(readStampMs, 0, Date.now()) : null;
+    say('endTime', arrivedAt === null ? '' : 'At about ' + arrivedAt);
+    document.getElementById('endTime').style.display = arrivedAt === null ? 'none' : 'block';
+    // The next useful thing. Messages are only offered where the browser can open its own share sheet.
+    var canAsk = typeof navigator !== 'undefined' && !!navigator.share;
+    var act = state === 'incomplete' ? (canAsk ? 'Ask them to send it again' : '')
+            : state === 'closed' ? (canAsk ? 'Send them a message' : 'Check again')
+            : state === 'unreachable' ? 'Try again' : '';
+    say('endAct', act);
+    document.getElementById('endAct').style.display = act ? 'flex' : 'none';
     // Growth CTA shows ONLY on a genuine arrival — never on 'silent' (phone died / worried) or
     // 'closed'. This only READS `state`; it adds no showEnded() call, so the legal-mirror
     // staleness/purge guard (which forbids showEnded(true|'arrived') in those branches) is untouched.
     var isArrival = (state === 'arrived');
-    document.getElementById('getApp').style.display = isArrival ? 'inline-flex' : 'none';
-    document.getElementById('endCta').style.display = isArrival ? 'block' : 'none';
-    setQuiet((state === 'silent' || state === 'unreachable') && puck !== null && Date.now() < sharingEndsMs);
+    document.getElementById('getApp').style.display = isArrival ? 'flex' : 'none';
+    setQuiet((state === 'silent' || state === 'unreachable') && lastTrip !== null && !noLibrary && Date.now() < sharingEndsMs);
     document.getElementById('overlay').classList.add('show');
   }
+
+  // The end states' one button. A message opens the phone's own share sheet with words the watcher can change: this page
+  // sends nothing. Trying again asks iCloud once more and keeps whatever is on the screen; only a page that never got
+  // as far as asking loads itself again.
+  let askAgain = ()=>location.reload();
+  document.getElementById('endAct').onclick = function(){
+    if(this.textContent === 'Ask them to send it again' || this.textContent === 'Send them a message'){
+      navigator.share({text: latchedState === 'incomplete'
+        ? 'Your HomeSafe link reached me without its last part. Could you send it again?'
+        : 'Your live link has closed. How are you getting on?'}).catch(()=>{});
+      return;
+    }
+    const words=this.textContent;
+    this.textContent='Checking…';
+    this.disabled=true;
+    const rest=()=>{ this.disabled=false; if(this.textContent==='Checking…') this.textContent=words; };
+    Promise.resolve(askAgain()).then(()=>setTimeout(rest,600));
+    setTimeout(rest,8000);
+  };
 
   // 🔴 SILENCE IS RECOVERABLE; ARRIVAL IS NOT. A 6-minute Metro leg or 21 s of
   // watcher-side network loss latched the page into "No updates for a few minutes" permanently:
@@ -505,13 +730,30 @@
     document.getElementById('overlay').classList.remove('show');
   }
 
-  // "updated Ns ago": with each place, and then every second.
+  // "updated 24 sec ago": with each place, and then every second. In the quiet state the line before it already gives the
+  // time of that place, so only the age follows.
+  function ageText(seconds){
+    if (seconds < 5) return "just now";
+    if (seconds < 60) return seconds + " sec ago";
+    return etaParts(seconds / 60).join(" ") + " ago";
+  }
   function showAge(){
     if(lastUpdateMs===null || latchedState==='arrived' || document.hidden) return;
-    const sec=Math.round((Date.now()-lastUpdateMs)/1000);
-    say('ago', sec<5?'updated just now':sec<60?('updated '+sec+'s ago'):('updated '+Math.round(sec/60)+'m ago'));
+    say('ago', (quiet ? '' : 'updated ') + ageText(Math.round((Date.now()-lastUpdateMs)/1000)));
   }
-  setInterval(showAge,1000);
+  // A read can hang, so the page does not wait for one to say that sharing has ended or that the news has stopped, or to
+  // take the last place away. A fresh, newer reading lifts it as ever. The sample trip has its own clock and neither limit.
+  function keepHonest(){
+    if(followsRecord && lastUpdateMs!==null){
+      const over = Date.now()>=sharingEndsMs;
+      if(latchedState===null && (Date.now()-lastUpdateMs)/1000 > CONFIG.staleSeconds) showEnded('silent');
+      else if(latchedState===null && over) showEnded('closed');
+      if(quiet && over) setQuiet(false);
+    }
+    showAge();
+  }
+  setInterval(keepHonest,1000);
+  document.addEventListener('visibilitychange', keepHonest);
 
   // ── LIVE mode: read the public token-keyed CloudKit record, poll, render. ──
   // 🔴 A REAL TOKEN MUST NEVER REACH THE DEMO. THIS PAGE USED TO FALL BACK TO IT, AND THE DEMO
@@ -569,6 +811,7 @@
         const resp = await db.fetchRecords(token);
         if(latchedState==='arrived') return;
         const rec = resp && resp.records && resp.records[0];
+        readStampMs = rec && rec.modified && rec.modified.timestamp;   // read only by an arrival, for its time
         if(sequence<completed){
           if(rec && !resp.hasErrors && !rec.deleted && rec.fields && rec.fields.endReason &&
              rec.fields.endReason.value==='arrived') showEnded('arrived');
@@ -610,11 +853,14 @@
           at:modified
         };
         // A trip is shared for six hours at most. A journey between cities keeps its link longer, so its last place
-        // stays until they were due.
+        // stays until they were due. A place sent after the sixth hour belongs to such a journey, whatever it says, and
+        // is live while it is fresh. Without `created` there is no limit to compare with (NaN): the place is live while
+        // it is fresh, and goes with the news.
         const since = rec.created && rec.created.timestamp, sixHours = since + 21600000;
         const isLong = carrierWord(trip.transport, watcherRegion()) !== null || modified > sixHours;
-        sharingEndsMs = isLong ? Math.min(since + 86400000, Math.max(sixHours, modified + (trip.etaMin || 0)*60000))
-                               : sixHours;
+        const due = modified + Math.max(CONFIG.staleSeconds*1000, (trip.etaMin || 0)*60000);
+        trip.since = since;
+        sharingEndsMs = isLong ? Math.min(since + 86400000, Math.max(sixHours, due)) : sixHours;
         // Updates stopped. Dead battery, no signal — or something wrong. We do not know, so we
         // say we do not know. (This branch used to claim 'Made it safe', which is the single most
         // dangerous thing this page could tell a guardian: it fires precisely when the trip stops
@@ -632,6 +878,13 @@
         }
         // A live trip always has a place, and the map can't open without one.
         if(trip.lat==null || trip.lng==null){ noteReadFailure(); return; }
+        // Sharing has ended, though the last place is only a moment old: it is not drawn, nor drawn again.
+        if(Date.now()>=sharingEndsMs){
+          missingRecords=0;
+          failedReads=0;
+          hasSeenLiveRecord=true;
+          return showEnded('closed');
+        }
         // A fresh, well-formed read contradicts a 'silent'/'unreachable' overlay — lift it.
         render(trip);
         missingRecords=0;
@@ -643,6 +896,8 @@
         if(sequence>=completed && latchedState!=='arrived'){ completed=sequence; noteReadFailure(); }
       }
     }
+    askAgain = tick;
+    followsRecord = true;
     tick(); setInterval(tick, CONFIG.pollMs);
   }
 
@@ -654,18 +909,11 @@
   function runDemo(){
     const frag=(location.hash||'').replace(/^#/,'').trim();
     if(frag.toLowerCase()!=='demo' || !map){ return showEnded('unreachable'); }
-    document.getElementById('demoFlag').style.display='block';
-    // Say so in the status line too, not only in the corner badge. The line otherwise reads
-    // "Following live", which is the one thing a scripted trip is not.
-    say('modeLine', 'Demo — a sample trip, not a real one');
-    nameTab('Sample trip');
     // Ferry Building → Union Square, a few illustrative waypoints.
     const route=[[37.7955,-122.3937],[37.7943,-122.3970],[37.7929,-122.4001],[37.7913,-122.4027],
                  [37.7897,-122.4046],[37.7886,-122.4060],[37.7879,-122.4074]];
     const dest=route[route.length-1];
-    destMarker=L.marker(dest,{icon:destIcon}).addTo(map);
-    trail=L.polyline([route[0]],{color:'#33ccff',weight:5,opacity:.7}).addTo(map);
-    map.fitBounds(L.latLngBounds(route).pad(0.35));
+    trail=L.polyline([route[0]],{color:lightPhone.matches?'#0a86d1':'#33ccff',weight:5,opacity:.7}).addTo(map);
     const totalMs=42000, started=Date.now();
     function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];}
     function frame(){
@@ -674,12 +922,17 @@
       const pos=lerp(route[i],route[i+1],seg-i);
       trail.addLatLng(pos);
       render({lat:pos[0],lng:pos[1],course:0,
-        etaMin:Math.max(0,Math.round(9*(1-t))), distKm:Math.max(0,(3.4*(1-t))),
+        // Nine minutes, played in 42 seconds: on that clock the time they are due stands still, as it should.
+        etaMin:9*(1-t), distKm:3.4*(1-t), since:started, at:started+9*60000*t,
         score:82, dest:'Union Square, San Francisco', destLat:dest[0], destLng:dest[1]});
       // The scripted demo trip completes, so it genuinely IS an arrival — 'arrived', not the
       // old boolean `true` (which would now fall through to 'closed' and demo the wrong state).
       if(t<1) requestAnimationFrame(frame);
-      else setTimeout(()=>{ showEnded('arrived'); nameTab('Sample trip'); },900);
+      else setTimeout(()=>{
+        showEnded('arrived');
+        nameTab('Sample trip');
+        say('endSub', 'This was a sample trip. On a real one, this page says when they arrive.');
+      },900);
     }
     requestAnimationFrame(frame);
   }
@@ -689,9 +942,21 @@
   if(typeof window!=='undefined') window.addEventListener('hashchange',()=>location.reload());
   const hash=(location.hash||'').replace(/^#/,'').trim();
   // A link that lost its # part is someone's real link cut short: say so, never play them an invented trip.
+  const sample = hash.toLowerCase()==='demo';
   if(!hash) showEnded('incomplete');
-  else if(hash.toLowerCase()==='demo') runDemo();
-  else runLive(hash);
+  else if(!sample) runLive(hash);
+  // The sample trip needs the map, a real one does not wait for it.
+  if(sample){
+    // It says so from the first moment, and in the status line too, not only in the corner. The line otherwise reads
+    // "Connecting to their trip…" and then "Following live", and a scripted trip is neither.
+    document.getElementById('demoFlag').style.display='block';
+    document.body.classList.add('sample');
+    say('modeLine', 'Demo — a sample trip, not a real one');
+    nameTab('Sample trip');
+  }
+  function mapIsHere(){ startMap(); if(sample) runDemo(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', mapIsHere);
+  else mapIsHere();
   </script>
 </body>
 </html>
